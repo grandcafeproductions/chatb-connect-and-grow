@@ -35,9 +35,9 @@ const Integrations = () => {
             </div>
           </div>
 
-          {/* Channels in a circle */}
-          <div className="grid grid-cols-3 gap-8 md:gap-12">
-            {channels.map((channel, index) => (
+          {/* Channels in a grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 md:gap-8">
+            {channels.map((channel) => (
               <div
                 key={channel.name}
                 className="flex flex-col items-center gap-3 group"
