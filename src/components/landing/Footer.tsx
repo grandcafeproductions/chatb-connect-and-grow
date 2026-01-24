@@ -43,9 +43,14 @@ const Footer = () => {
         </div>
         
         <div className="pt-8 border-t border-border/50 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-muted-foreground">
-            © 2025 ChatB. All rights reserved.
-          </p>
+          <div className="text-center md:text-left">
+            <p className="text-sm text-muted-foreground">
+              © 2025 ChatB. All rights reserved.
+            </p>
+            <p className="text-xs text-muted-foreground/70 mt-1">
+              A Product of <span className="font-semibold text-muted-foreground">GRANDCAFE PRODUCTIONS</span>
+            </p>
+          </div>
           <div className="flex gap-4">
             <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
               @ChatBusiness
