@@ -206,4 +206,22 @@
   .animation-delay-800 {
     animation-delay: 800ms;
   }
+
+  /* Infinite scroll animation for industries */
+  @keyframes scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-scroll {
+    animation: scroll 40s linear infinite;
+  }
+
+  .animate-scroll:hover {
+    animation-play-state: paused;
+  }
 }
