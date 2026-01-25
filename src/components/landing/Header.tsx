@@ -22,10 +22,17 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Button variant="ghost" className="text-foreground hover:text-primary">
+          <Button 
+            variant="ghost" 
+            className="text-foreground hover:text-primary"
+            onClick={() => window.open("https://dashboard.chatb.app/", "_blank")}
+          >
             Login
           </Button>
-          <Button className="pulse-glow">
+          <Button 
+            className="pulse-glow"
+            onClick={() => window.open("https://dashboard.chatb.app/", "_blank")}
+          >
             Get Started
           </Button>
         </div>
