@@ -1,88 +1,86 @@
-import { 
-  Plane, 
-  UtensilsCrossed, 
-  ShoppingCart, 
-  Store, 
-  Truck, 
-  Megaphone, 
-  PanelTop, 
-  GraduationCap, 
-  Sofa, 
-  HardHat, 
-  Car, 
-  Key, 
-  Instagram, 
-  Sparkles 
-} from "lucide-react";
+import travelImg from "@/assets/industries/travel-tourism.jpg";
+import restaurantsImg from "@/assets/industries/restaurants.jpg";
+import ecommerceImg from "@/assets/industries/ecommerce.jpg";
+import offlineStoreImg from "@/assets/industries/offline-store.jpg";
+import deliveryImg from "@/assets/industries/delivery.jpg";
+import advertisingImg from "@/assets/industries/advertising.jpg";
+import billboardImg from "@/assets/industries/billboard.jpg";
+import institutionsImg from "@/assets/industries/institutions.jpg";
+import interiorImg from "@/assets/industries/interior.jpg";
+import constructionImg from "@/assets/industries/construction.jpg";
+import carServiceImg from "@/assets/industries/car-service.jpg";
+import rentalImg from "@/assets/industries/rental.jpg";
+import instagramImg from "@/assets/industries/instagram.jpg";
+import salonSpaImg from "@/assets/industries/salon-spa.jpg";
 
 const industries = [
   {
-    icon: Plane,
+    image: travelImg,
     title: "Travel & Tourism",
     description: "Engage travelers with instant booking confirmations and personalized trip recommendations."
   },
   {
-    icon: UtensilsCrossed,
+    image: restaurantsImg,
     title: "Restaurants",
     description: "Handle reservations, menu inquiries, and delivery orders seamlessly across channels."
   },
   {
-    icon: ShoppingCart,
+    image: ecommerceImg,
     title: "E-commerce",
     description: "Automate order updates, returns, and product recommendations 24/7."
   },
   {
-    icon: Store,
+    image: offlineStoreImg,
     title: "Offline Stores",
     description: "Bridge online inquiries with in-store experiences for unified customer journeys."
   },
   {
-    icon: Truck,
+    image: deliveryImg,
     title: "Delivery Business",
     description: "Real-time tracking updates and instant customer support for logistics."
   },
   {
-    icon: Megaphone,
+    image: advertisingImg,
     title: "Advertising Agencies",
     description: "Manage client communications and campaign updates from one dashboard."
   },
   {
-    icon: PanelTop,
+    image: billboardImg,
     title: "Billboard Renting",
     description: "Streamline booking inquiries and availability checks for outdoor advertising."
   },
   {
-    icon: GraduationCap,
+    image: institutionsImg,
     title: "Institutions",
     description: "Handle admissions, student queries, and parent communications efficiently."
   },
   {
-    icon: Sofa,
+    image: interiorImg,
     title: "Interior Designing",
     description: "Showcase portfolios and manage project consultations with ease."
   },
   {
-    icon: HardHat,
+    image: constructionImg,
     title: "Construction",
     description: "Coordinate with clients, vendors, and teams for project updates."
   },
   {
-    icon: Car,
+    image: carServiceImg,
     title: "Car Service Centers",
     description: "Appointment booking, service updates, and follow-up reminders automated."
   },
   {
-    icon: Key,
+    image: rentalImg,
     title: "Rental Business",
     description: "Property inquiries, bookings, and tenant communications simplified."
   },
   {
-    icon: Instagram,
+    image: instagramImg,
     title: "Instagram Business",
     description: "Convert DM inquiries into sales with automated responses and catalogs."
   },
   {
-    icon: Sparkles,
+    image: salonSpaImg,
     title: "Salons & Spa",
     description: "Appointment scheduling, service menus, and loyalty programs in one place."
   }
@@ -119,14 +117,24 @@ const Industries = () => {
               key={`${industry.title}-${index}`}
               className="flex-shrink-0 w-[300px] mx-3"
             >
-              <div className="glass-card p-6 h-full hover:border-primary/50 transition-all duration-300 group">
-                <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/30 transition-colors">
-                  <industry.icon className="w-7 h-7 text-primary" />
+              <div className="glass-card overflow-hidden hover:border-primary/50 transition-all duration-300 group">
+                {/* Image container */}
+                <div className="relative h-48 overflow-hidden">
+                  <img 
+                    src={industry.image} 
+                    alt={industry.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent" />
                 </div>
-                <h3 className="text-lg font-semibold mb-2">{industry.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {industry.description}
-                </p>
+                
+                {/* Content */}
+                <div className="p-5">
+                  <h3 className="text-lg font-semibold mb-2">{industry.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {industry.description}
+                  </p>
+                </div>
               </div>
             </div>
           ))}
