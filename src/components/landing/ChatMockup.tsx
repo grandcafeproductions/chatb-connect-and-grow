@@ -1,11 +1,12 @@
 interface ChatMockupProps {
   side: 'left' | 'right';
+  variant?: 'cleaning' | 'fashion';
 }
 
-const ChatMockup = ({ side }: ChatMockupProps) => {
-  const isLeft = side === 'left';
+const ChatMockup = ({ side, variant }: ChatMockupProps) => {
+  const isCleaning = variant ? variant === 'cleaning' : side === 'left';
   
-  if (isLeft) {
+  if (isCleaning) {
     // Service Booking - House Cleaning
     return (
       <div className="glass-card p-4 w-72 floating">

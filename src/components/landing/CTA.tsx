@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 const CTA = () => {
   return (
-    <section className="py-24 relative">
+    <section className="py-12 relative">
       <div className="container mx-auto px-6">
         <div className="glass-card p-12 md:p-16 text-center relative overflow-hidden">
           {/* Background glow effects */}

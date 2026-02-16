@@ -35,16 +35,12 @@ const features = [
 
 const Features = () => {
   return (
-    <section id="features" className="py-24 relative">
+    <section id="features" className="py-12 relative">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <p className="text-primary font-medium mb-4">Powerful Features</p>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
             Everything you need to grow your business
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            From customer conversations to sales automation, ChatB provides all the tools SMEs need to thrive in the digital economy.
-          </p>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
