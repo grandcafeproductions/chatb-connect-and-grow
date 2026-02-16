@@ -1,4 +1,4 @@
-import chatbLogo from "@/assets/chatb-logo.png";
+import chatbLogo from "@/assets/chatb-logo-v2.png";
 import { Button } from "@/components/ui/button";
 
 const Header = () => {
