@@ -1,5 +1,5 @@
 import { MessageCircle, Instagram, Globe, Store, Smartphone, Mail } from "lucide-react";
-import chatbIcon from "@/assets/chatb-icon.png";
+import chatbIcon from "@/assets/chatb-icon-v2.png";
 
 const channels = [
   { icon: MessageCircle, name: "WhatsApp", color: "bg-green-500/20 text-green-400", borderColor: "border-green-500/50" },
