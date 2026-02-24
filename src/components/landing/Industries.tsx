@@ -1,3 +1,5 @@
+"use client";
+
 import travelImg from "@/assets/industries/travel-tourism.jpg";
 import restaurantsImg from "@/assets/industries/restaurants.jpg";
 import ecommerceImg from "@/assets/industries/ecommerce.jpg";
@@ -12,81 +14,84 @@ import carServiceImg from "@/assets/industries/car-service.jpg";
 import rentalImg from "@/assets/industries/rental.jpg";
 import instagramImg from "@/assets/industries/instagram.jpg";
 import salonSpaImg from "@/assets/industries/salon-spa.jpg";
+import { useRouter } from "next/navigation";
 
 const industries = [
   {
-    image: travelImg,
+    image: travelImg.src,
     title: "Travel & Tourism",
     description: "Engage travelers with instant booking confirmations and personalized trip recommendations."
   },
   {
-    image: restaurantsImg,
+    image: restaurantsImg.src,
     title: "Restaurants",
     description: "Handle reservations, menu inquiries, and delivery orders seamlessly across channels."
   },
   {
-    image: ecommerceImg,
+    image: ecommerceImg.src,
     title: "E-commerce",
     description: "Automate order updates, returns, and product recommendations 24/7."
   },
   {
-    image: offlineStoreImg,
+    image: offlineStoreImg.src,
     title: "Offline Stores",
     description: "Bridge online inquiries with in-store experiences for unified customer journeys."
   },
   {
-    image: deliveryImg,
+    image: deliveryImg.src,
     title: "Delivery Business",
     description: "Real-time tracking updates and instant customer support for logistics."
   },
   {
-    image: advertisingImg,
+    image: advertisingImg.src,
     title: "Advertising Agencies",
     description: "Manage client communications and campaign updates from one dashboard."
   },
   {
-    image: billboardImg,
+    image: billboardImg.src,
     title: "Billboard Renting",
     description: "Streamline booking inquiries and availability checks for outdoor advertising."
   },
   {
-    image: institutionsImg,
+    image: institutionsImg.src,
     title: "Institutions",
     description: "Handle admissions, student queries, and parent communications efficiently."
   },
   {
-    image: interiorImg,
+    image: interiorImg.src,
     title: "Interior Designing",
     description: "Showcase portfolios and manage project consultations with ease."
   },
   {
-    image: constructionImg,
+    image: constructionImg.src,
     title: "Construction",
     description: "Coordinate with clients, vendors, and teams for project updates."
   },
   {
-    image: carServiceImg,
+    image: carServiceImg.src,
     title: "Car Service Centers",
     description: "Appointment booking, service updates, and follow-up reminders automated."
   },
   {
-    image: rentalImg,
+    image: rentalImg.src,
     title: "Rental Business",
     description: "Property inquiries, bookings, and tenant communications simplified."
   },
   {
-    image: instagramImg,
+    image: instagramImg.src,
     title: "Instagram Business",
     description: "Convert DM inquiries into sales with automated responses and catalogs."
   },
   {
-    image: salonSpaImg,
+    image: salonSpaImg.src,
     title: "Salons & Spa",
     description: "Appointment scheduling, service menus, and loyalty programs in one place."
   }
 ];
 
 const Industries = () => {
+  const router = useRouter();
+
   // Duplicate for seamless infinite scroll
   const duplicatedIndustries = [...industries, ...industries];
 
@@ -113,7 +118,48 @@ const Industries = () => {
               key={`${industry.title}-${index}`}
               className="flex-shrink-0 w-[300px] mx-3"
             >
-              <div className="glass-card h-[360px] overflow-hidden hover:border-primary/50 transition-all duration-300 group flex flex-col">
+              <div
+                className="glass-card h-[360px] overflow-hidden hover:border-primary/50 transition-all duration-300 group flex flex-col"
+                role={industry.title === "Travel & Tourism" || industry.title === "Restaurants" || industry.title === "E-commerce" || industry.title === "Offline Stores" || industry.title === "Delivery Business" ? "button" : undefined}
+                tabIndex={industry.title === "Travel & Tourism" || industry.title === "Restaurants" || industry.title === "E-commerce" || industry.title === "Offline Stores" || industry.title === "Delivery Business" ? 0 : -1}
+                onClick={() => {
+                  if (industry.title === "Travel & Tourism") {
+                    router.push("/travel-and-tourism");
+                  }
+                  if (industry.title === "Restaurants") {
+                    router.push("/online-restorent");
+                  }
+                  if (industry.title === "E-commerce") {
+                    router.push("/ecommerce");
+                  }
+                  if (industry.title === "Offline Stores") {
+                    router.push("/offline-stores");
+                  }
+                  if (industry.title === "Delivery Business") {
+                    router.push("/delivery-business");
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if ((industry.title === "Travel & Tourism" || industry.title === "Restaurants" || industry.title === "E-commerce" || industry.title === "Offline Stores" || industry.title === "Delivery Business") && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    if (industry.title === "Travel & Tourism") {
+                      router.push("/travel-and-tourism");
+                    }
+                    if (industry.title === "Restaurants") {
+                      router.push("/online-restorent");
+                    }
+                    if (industry.title === "E-commerce") {
+                      router.push("/ecommerce");
+                    }
+                    if (industry.title === "Offline Stores") {
+                      router.push("/offline-stores");
+                    }
+                    if (industry.title === "Delivery Business") {
+                      router.push("/delivery-business");
+                    }
+                  }
+                }}
+              >
                 {/* Image container */}
                 <div className="relative h-48 overflow-hidden">
                   <img 

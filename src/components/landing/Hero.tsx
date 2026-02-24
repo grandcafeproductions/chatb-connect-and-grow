@@ -50,7 +50,11 @@ const Hero = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-start items-start opacity-0 animate-fade-in-up animation-delay-600">
-              <Button size="lg" className="pulse-glow text-lg px-8">
+              <Button
+                size="lg"
+                className="pulse-glow text-lg px-8"
+                onClick={() => window.open('https://dashboard.chatb.app/', '_blank')}
+              >
                 Start Free Trial
               </Button>
               <Button size="lg" variant="outline" className="border-primary/50 hover:bg-primary/10 text-lg px-8">

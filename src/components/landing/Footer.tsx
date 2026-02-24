@@ -1,28 +1,43 @@
-import chatbLogo from "@/assets/chatb-logo.png";
+import chatbLogo from "@/assets/chatb-logo-v2.png";
+import Link from "next/link";
 
 const Footer = () => {
   return (
-    <footer className="py-12 border-t border-border/50">
+    <footer className="py-14 border-t border-border/50">
       <div className="container mx-auto px-6">
-        <div className="grid md:grid-cols-4 gap-8 mb-8">
-          <div>
-            <img src={chatbLogo} alt="ChatB" className="h-8 mb-4" />
-            <p className="text-muted-foreground text-sm">
-              AI-powered chat-commerce platform for modern businesses.
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-y-10 gap-x-6 md:gap-y-14 md:gap-x-8 mb-12 whitespace-nowrap">
+          <div className="min-w-0 overflow-hidden">
+            <img src={chatbLogo.src} alt="ChatB" className="h-8 mb-4" />
+            <p className="text-muted-foreground text-sm whitespace-pre-line">
+              Chatb is an all-in-one business platform for WhatsApp & Instagram automation, CRM, order and POS management, website builder, proposals, and digital marketing—built to help small businesses grow faster from mobile.
             </p>
           </div>
           
-          <div>
-            <h4 className="font-semibold mb-4">Product</h4>
+          <div className="min-w-0 overflow-hidden">
+            <h4 className="font-semibold mb-4">Features</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">Features</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Integrations</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Pricing</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Changelog</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">WhatsApp Automation</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Team Management</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Task Management</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Lead Management (CRM)</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Instagram Automation</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Chatbot Builder</a></li>
+            </ul>
+          </div>
+
+          <div className="min-w-0 overflow-hidden">
+            <h4 className="font-semibold mb-4">Features</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><a href="#" className="hover:text-primary transition-colors">Proposal Builder</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Order Management</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">POS System</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Website Builder</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Online Classroom</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Digital Marketing Tools</a></li>
             </ul>
           </div>
           
-          <div>
+          <div className="min-w-0 overflow-hidden">
             <h4 className="font-semibold mb-4">Company</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="#" className="hover:text-primary transition-colors">About</a></li>
@@ -32,17 +47,20 @@ const Footer = () => {
             </ul>
           </div>
           
-          <div>
+          <div className="min-w-0 overflow-hidden">
             <h4 className="font-semibold mb-4">Legal</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Cookie Policy</a></li>
+              <li><Link href="/privacy-policy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms-of-service" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link href="/cancellation-policy" className="hover:text-primary transition-colors">Cancellation Policy</Link></li>
+              <li><Link href="/cookie-policy" className="hover:text-primary transition-colors">Cookie Policy</Link></li>
+              <li><Link href="/platform-rules" className="hover:text-primary transition-colors">Platform Rules</Link></li>
+              <li><Link href="/data-deletion-instructions" className="hover:text-primary transition-colors">Data Deletion Instructions</Link></li>
             </ul>
           </div>
         </div>
         
-        <div className="pt-8 border-t border-border/50 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="pt-12 border-t border-border/50 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="text-center md:text-left">
             <p className="text-sm text-muted-foreground">
               © 2025 ChatB. All rights reserved.
@@ -52,6 +70,21 @@ const Footer = () => {
             </p>
           </div>
           <div className="flex gap-4">
+            <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/terms-of-service" className="text-muted-foreground hover:text-primary transition-colors">
+              Terms of Service
+            </Link>
+            <Link href="/cancellation-policy" className="text-muted-foreground hover:text-primary transition-colors">
+              Cancellation Policy
+            </Link>
+            <Link href="/cookie-policy" className="text-muted-foreground hover:text-primary transition-colors">
+              Cookie Policy
+            </Link>
+            <Link href="/data-deletion-instructions" className="text-muted-foreground hover:text-primary transition-colors">
+              Data Deletion Instructions
+            </Link>
             <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
               @ChatBusiness
             </a>

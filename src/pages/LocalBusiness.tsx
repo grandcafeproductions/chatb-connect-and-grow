@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Store, MapPin, BookOpen, Eye, MessageCircle, Users, TrendingUp, ShieldCheck, ChevronRight } from "lucide-react";
 import Header from "@/components/landing/Header";
