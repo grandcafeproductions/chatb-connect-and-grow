@@ -258,7 +258,6 @@ const Ecommerce = () => {
                 </Button>
                 <Button size="lg" variant="outline" className="text-base px-8" onClick={openDemo}>
                   Start Free
-                  onClick={() => window.open('https://dashboard.chatb.app/', '_blank')}
                 </Button>
               </div>
 
@@ -529,7 +528,6 @@ const Ecommerce = () => {
                 </Button>
                 <Button size="lg" variant="outline" className="text-base px-10" onClick={openDemo}>
                   Start Free
-                  onClick={() => window.open('https://dashboard.chatb.app/', '_blank')}
                 </Button>
               </div>
             </div>

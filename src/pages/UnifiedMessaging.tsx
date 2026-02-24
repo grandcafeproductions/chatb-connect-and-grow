@@ -210,7 +210,7 @@ const UnifiedMessaging = () => {
               <div className="relative">
                 <div className="absolute inset-0 bg-primary/20 rounded-full blur-3xl" />
                 <div className="relative w-56 h-56 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 border-2 border-primary/40 flex items-center justify-center pulse-glow">
-                  <img src={chatbIcon} alt="ChatB" className="w-28 h-28 object-contain" />
+                  <img src={typeof chatbIcon === "string" ? chatbIcon : chatbIcon.src} alt="ChatB" className="w-28 h-28 object-contain" />
                 </div>
               </div>
             </div>

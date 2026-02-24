@@ -339,7 +339,6 @@ export default function WhatsAppAutomation() {
               </Button>
               <Button size="lg" variant="outline" className="px-8 text-base border-white text-white hover:bg-white/10" onClick={openDemo}>
                 Start Free
-                onClick={() => window.open('https://dashboard.chatb.app/', '_blank')}
               </Button>
             </div>
           </div>

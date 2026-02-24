@@ -155,7 +155,7 @@ const LocalBusiness = () => {
                     <div className="w-full lg:w-5/12">
                       <div className="glass-card p-4 overflow-hidden group">
                         <img
-                          src={step.image}
+                          src={typeof step.image === "string" ? step.image : step.image.src}
                           alt={step.title}
                           className="w-full h-auto rounded-xl transition-transform duration-500 group-hover:scale-105"
                         />
