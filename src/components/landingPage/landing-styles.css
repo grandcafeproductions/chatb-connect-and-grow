@@ -1,0 +1,86 @@
+.landing-page {
+    --background: 160 40% 12%;
+    --foreground: 0 0% 100%;
+
+    --card: 160 35% 15%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 160 35% 15%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 162 63% 50%;
+    --primary-foreground: 160 40% 12%;
+
+    --secondary: 160 30% 20%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 160 25% 18%;
+    --muted-foreground: 160 20% 70%;
+
+    --accent: 162 63% 50%;
+    --accent-foreground: 160 40% 12%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 160 30% 25%;
+    --input: 160 30% 25%;
+    --ring: 162 63% 50%;
+
+    --radius: 0.75rem;
+
+    /* Custom ChatB tokens */
+    --mint: 162 63% 50%;
+    --mint-glow: 162 63% 60%;
+    --dark-teal: 160 40% 12%;
+    --swirl-color: 162 63% 45%;
+
+    --sidebar-background: 160 35% 10%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 162 63% 50%;
+    --sidebar-primary-foreground: 160 40% 12%;
+    --sidebar-accent: 160 30% 20%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 160 30% 25%;
+    --sidebar-ring: 162 63% 50%;
+
+}
+
+.landing-page .logo {
+    height: 6em;
+    padding: 1.5em;
+    will-change: filter;
+    transition: filter 300ms;
+}
+
+.landing-page .logo:hover {
+    filter: drop-shadow(0 0 2em #646cffaa);
+}
+
+.landing-page .logo.react:hover {
+    filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    a:nth-of-type(2) .logo {
+        animation: logo-spin infinite 20s linear;
+    }
+}
+
+.landing-page .card {
+    padding: 2em;
+}
+
+.landing-page .read-the-docs {
+    color: #888;
+}
