@@ -226,6 +226,11 @@
   }
 }
 
+:root {
+  --autofill-text-color: #000000;
+  --autofill-background: #ffffff;
+}
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }

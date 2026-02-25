@@ -56,7 +56,7 @@ const Layout = async ({ children, params }) => {
     const baseUrl = `/${userName}`;
 
     return (
-      <>
+      <div className="bg-white text-black">
         {/* Script runs on client side only */}
         <Script id="theme-script" strategy="afterInteractive">
           {`
@@ -89,7 +89,7 @@ const Layout = async ({ children, params }) => {
             />
           )}
         </CartProvider>
-      </>
+      </div>
     );
   } catch (error) {
     console.error("Error in Layout:", error);
