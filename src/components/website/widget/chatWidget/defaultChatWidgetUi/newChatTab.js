@@ -31,6 +31,8 @@ import SendEnquiryRequestSummary from "./sendEnquiryRequest/sendEnquiryRequestSu
 import WithoutLoginCartSummary from "./withoutLoginCartSummary/withoutLoginCartSummary";
 import ChatWidgetPayment from "./chatWidgetPayment/chatWidgetPayment";
 
+const CHAT_WIDGET_PARTNER_LEAD_KEY = "chatWidgetPartnerLead";
+
 const NewChatTab = ({
   primaryColor,
   widgetData,
@@ -75,6 +77,66 @@ const NewChatTab = ({
   const scrollHeightRef = useRef(0);
   const currentScrollTopRef = useRef(0);
   const isInitialMountRef = useRef(true);
+
+  const escapeHtml = (value = "") =>
+    String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+
+  const getPartnerLeadDraft = () => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = localStorage.getItem(CHAT_WIDGET_PARTNER_LEAD_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data?.name || !data?.phone || !data?.email) return null;
+      return data;
+    } catch (error) {
+      console.error("Failed to parse partner lead draft:", error);
+      return null;
+    }
+  };
+
+  const removePartnerLeadDraft = () => {
+    if (typeof window === "undefined") return;
+    localStorage.removeItem(CHAT_WIDGET_PARTNER_LEAD_KEY);
+  };
+
+  const buildPartnerLeadMessage = (leadData = {}) => {
+    const fields = [
+      { label: "Type", value: leadData.formType === "demo" ? "Partner Demo" : "Partner Enquiry" },
+      { label: "Name", value: leadData.name },
+      { label: "Company", value: leadData.company },
+      { label: "Role", value: leadData.role },
+      { label: "Phone", value: leadData.phone },
+      { label: "Email", value: leadData.email },
+      { label: "Website", value: leadData.website },
+      { label: "Instagram", value: leadData.instagram },
+      { label: "Referral", value: leadData.referral },
+      { label: "Preferred Date & Time", value: leadData.datetime },
+    ].filter((field) => field.value);
+
+    const rows = fields
+      .map(
+        (field) => `
+          <div class="flex justify-between gap-3 border-b border-gray-200 dark:border-gray-600 py-1.5">
+            <span class="text-gray-500 dark:text-gray-400 shrink-0">${escapeHtml(field.label)}</span>
+            <span class="text-right font-medium max-w-[60%] whitespace-normal break-words [overflow-wrap:anywhere] overflow-hidden">${escapeHtml(field.value)}</span>
+          </div>
+        `
+      )
+      .join("");
+
+    return `
+      <div class="flex flex-col gap-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg p-4 text-sm text-gray-700 dark:text-gray-200 max-w-sm">
+        <h3 class="font-semibold text-[var(--primary-color)] dark:text-[var(--primary-color-dark)]">Partner Lead Request</h3>
+        <div class="flex flex-col">${rows}</div>
+      </div>
+    `;
+  };
 
   const loadMessages = useCallback(async (pageNum = 1, isLoadMore = false) => {
     if (currentStep !== "chat-active") {
@@ -427,8 +489,38 @@ const NewChatTab = ({
 
   const handleQuerySourceToDoAction = async () => {
     let source = recallQuerySource || searchParams.get("source");
+    const partnerLeadDraft = getPartnerLeadDraft();
+
+    if (!source && partnerLeadDraft) {
+      source = "partner_form_submit";
+    }
+
     if (!source) return;
     if (!customerAuthData?.customerId) {
+      if (source === "partner_form_submit" && partnerLeadDraft) {
+        const previewMessage = buildPartnerLeadMessage(partnerLeadDraft);
+        setAllMessages([
+          {
+            _id: "partner-preview",
+            message: previewMessage,
+            type: "component",
+            senderId: "user",
+            clientId: "user",
+            createdAt: new Date(),
+          },
+          {
+            _id: "partner-preview-login",
+            message:
+              "Please enter your WhatsApp number to submit this partner request.",
+            sender: "system",
+            createdAt: new Date(),
+          },
+        ]);
+        setCurrentStep("phone-entry");
+        setRecallQuerySource("partner_form_submit");
+        return;
+      }
+
       if (source === "cart_summary") {
         setCurrentStep("without-login-cart-summary");
       }
@@ -708,7 +800,17 @@ const NewChatTab = ({
       return;
     }
     try {
-      if (source === "send_enquiry_request" && typeof window !== "undefined") {
+      if (source === "partner_form_submit" && partnerLeadDraft) {
+        const messageContent = buildPartnerLeadMessage(partnerLeadDraft);
+        await handleSendMessage("component", messageContent);
+        removePartnerLeadDraft();
+        setCurrentStep("chat-active");
+
+        const params = new URLSearchParams(searchParams);
+        params.delete("chat");
+        params.delete("source");
+        router.replace(`${pathname}?${params.toString()}`);
+      } else if (source === "send_enquiry_request" && typeof window !== "undefined") {
         try {
           const STORAGE_KEY = "webOrderSendEnquiryRequestItemData";
           const STORAGE_KEY2 = "webOrderSendEnquiryRequestItemWithPriceData";

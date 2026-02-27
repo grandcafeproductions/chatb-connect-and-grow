@@ -5,8 +5,13 @@ import Head from "next/head";
 import Header from "@/components/landing/Header";
 import Footer from "@/components/landing/Footer";
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+
+const CHAT_WIDGET_PARTNER_LEAD_KEY = "chatWidgetPartnerLead";
 
 export default function PartnerPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [showForm, setShowForm] = useState<null | "partner" | "demo">(null);
   const [form, setForm] = useState({
     name: "",
@@ -27,12 +32,25 @@ export default function PartnerPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    const payload = {
+      formType: showForm || "partner",
+      submittedAt: new Date().toISOString(),
+      ...form,
+    };
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem(CHAT_WIDGET_PARTNER_LEAD_KEY, JSON.stringify(payload));
+    }
+
     setSubmitted(true);
+
     setTimeout(() => {
       setShowForm(null);
       setSubmitted(false);
       setForm({ name: "", company: "", role: "", phone: "", email: "", website: "", instagram: "", referral: "", datetime: "" });
-    }, 2000);
+      router.push(`${pathname}?chat=open&source=partner_form_submit`);
+    }, 900);
   }
 
   return (
