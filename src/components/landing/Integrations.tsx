@@ -22,15 +22,27 @@ const Integrations = () => {
   return (
     <section id="integrations" className="py-12 relative overflow-hidden">
       {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] md:w-[600px] md:h-[600px] bg-primary/10 rounded-full blur-3xl" />
       
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-left mb-16">
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:hidden">
+            {channels.map((channel) => (
+              <div
+                key={channel.name}
+                className={`rounded-xl ${channel.color} border ${channel.borderColor} p-3 flex items-center gap-2 backdrop-blur-sm`}
+              >
+                <channel.icon className="w-5 h-5" />
+                <span className="text-sm font-medium">{channel.name}</span>
+              </div>
+            ))}
+          </div>
+
           {/* Hub and Spoke Design */}
-          <div className="relative max-w-lg aspect-square scale-90 origin-center">
+          <div className="hidden lg:block relative max-w-lg aspect-square scale-90 origin-center">
             {/* Connecting lines from channels to center */}
             <svg className="absolute inset-0 w-full h-full" style={{ zIndex: 1 }}>
               <defs>
