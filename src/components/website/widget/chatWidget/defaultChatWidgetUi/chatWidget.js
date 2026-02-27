@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { X, MessageCircle, LogOut, ArrowLeft } from "lucide-react";
+import { X, MessageCircle, ArrowLeft } from "lucide-react";
 import ChatTabs from "./chatTabs";
 import NewChatTab from "./newChatTab";
 import HistoryTab from "./historyTab";
@@ -21,13 +21,16 @@ function ChatWidget({
 
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(
-    source ? (source == "orders" ? "history" : "chat") : "chat"
+    source ? (source == "orders" ? "history" : "chat") : "chat",
   );
   const socketRef = useRef(null);
   const [login, setLogin] = useState(false);
   const [messageCount, setMessageCount] = useState(0);
   const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
+  const isMobileView = viewMode === "mobile";
+  const isFloatingMobileWidget =
+    isMobileView && widgetData?.settings?.showOnMobile === true;
 
   useEffect(() => {
     if (defaultWidgetOpen) {
@@ -140,7 +143,7 @@ function ChatWidget({
 
     socketRef.current.on(
       "get-website-chat-widget-message",
-      handleIncomingMessage
+      handleIncomingMessage,
     );
   }, [allowedAllActions, socketRef.current, handleIncomingMessage]);
 
@@ -152,6 +155,18 @@ function ChatWidget({
     }
   }, [allowedAllActions, isOpen, activeTab, messageCount]);
 
+  useEffect(() => {
+    const shouldLockScroll = isFloatingMobileWidget && isOpen;
+    if (!shouldLockScroll) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isFloatingMobileWidget, isOpen]);
+
   const onClose = () => {
     setIsOpen(false);
   };
@@ -161,12 +176,13 @@ function ChatWidget({
     setActiveTab("chat");
   };
 
-  if (viewMode === "mobile" && widgetData?.settings?.showOnMobile === true) {
+  if (isFloatingMobileWidget) {
     return (
       <>
         {!isOpen && (
           <button
             onClick={handleChatClick}
+            style={{ backgroundColor: primaryColor }}
             className="fixed bottom-6 right-6 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-all duration-300 hover:scale-110 z-40 flex items-center justify-center group"
           >
             <MessageCircle className="h-6 w-6" />
@@ -184,44 +200,50 @@ function ChatWidget({
 
         {isOpen && (
           <>
-            <div className="bg-gray-50 h-screen flex flex-col overflow-hidden">
-              {/* Header */}
-              <div className="bg-white border-b border-gray-200 px-3 py-3 flex items-center justify-between flex-shrink-0 safe-area-inset-top">
-                <div className="flex items-center space-x-3">
-                  <button
-                    // onClick={() => window.history.back()}
-                    onClick={() => setIsOpen(false)}
-                    className="text-black hover:bg-gray-100 rounded-full p-2 transition-colors"
-                  >
-                    <ArrowLeft size={22} />
-                  </button>
-                  <div>
-                    <h1 className="font-semibold text-black text-lg">
-                      {widgetData?.settings?.headerTitle || "Chat with us"}
-                    </h1>
-                    <p className="text-xs text-green-600">Online</p>
+            <div
+              className="fixed inset-0 z-50 bg-gray-50 flex flex-col overflow-hidden"
+              style={{
+                height: "100dvh",
+                paddingTop: "env(safe-area-inset-top, 0px)",
+                paddingBottom: "env(safe-area-inset-bottom, 0px)",
+              }}
+            >
+              <div className="sticky top-0 z-20 bg-white">
+                <div className="bg-white border-b border-gray-200 px-3 py-3 flex items-center justify-between flex-shrink-0">
+                  <div className="flex items-center space-x-3">
+                    <button
+                      onClick={() => setIsOpen(false)}
+                      className="text-black hover:bg-gray-100 rounded-full p-2 transition-colors"
+                    >
+                      <ArrowLeft size={22} />
+                    </button>
+                    <div>
+                      <h1 className="font-semibold text-black text-lg">
+                        {widgetData?.settings?.headerTitle || "Chat with us"}
+                      </h1>
+                      <p className="text-xs text-green-600">Online</p>
+                    </div>
                   </div>
+                  {login && (
+                    <button
+                      onClick={clearSession}
+                      disabled={!allowedAllActions}
+                      className="text-gray-600 hover:text-black hover:bg-gray-100 rounded-full p-2.5 transition-colors"
+                    >
+                      <FaPowerOff size={20} />
+                    </button>
+                  )}
                 </div>
-                {login && (
-                  <button
-                    onClick={clearSession}
-                    disabled={!allowedAllActions}
-                    className="text-gray-600 hover:text-black hover:bg-gray-100 rounded-full p-2.5 transition-colors"
-                  >
-                    <FaPowerOff size={20} />
-                  </button>
-                )}
+
+                <ChatTabs
+                  activeTab={activeTab}
+                  onTabChange={handleTabChange}
+                  primaryColor={primaryColor}
+                  disabled={!allowedAllActions}
+                />
               </div>
 
-              {/* Tabs */}
-              <ChatTabs
-                activeTab={activeTab}
-                onTabChange={handleTabChange}
-                primaryColor={primaryColor}
-                disabled={!allowedAllActions}
-              />
-              {/* Content */}
-              <div className="flex-1 bg-gray-50 min-h-0">
+              <div className="flex-1 bg-gray-50 min-h-0 overflow-hidden">
                 {activeTab === "chat" ? (
                   <NewChatTab
                     primaryColor={primaryColor}
@@ -340,41 +362,49 @@ function ChatWidget({
     </div>
   ) : viewMode == "mobile" ? (
     <>
-      <div className="bg-gray-50 h-screen flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-3 py-3 flex items-center justify-between flex-shrink-0 safe-area-inset-top">
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={() => window.history.back()}
-              className="text-black hover:bg-gray-100 rounded-full p-2 transition-colors"
-            >
-              <ArrowLeft size={22} />
-            </button>
-            <div>
-              <h1 className="font-semibold text-black text-lg">
-                {widgetData?.settings?.headerTitle || "Chat with us"}
-              </h1>
-              <p className="text-xs text-green-600">Online</p>
+      <div
+        className="fixed inset-0 z-50 bg-gray-50 flex flex-col overflow-hidden"
+        style={{
+          height: "100dvh",
+          paddingTop: "env(safe-area-inset-top, 0px)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+        }}
+      >
+        <div className="sticky top-0 z-20 bg-white">
+          <div className="bg-white border-b border-gray-200 px-3 py-3 flex items-center justify-between flex-shrink-0">
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={() => window.history.back()}
+                className="text-black hover:bg-gray-100 rounded-full p-2 transition-colors"
+              >
+                <ArrowLeft size={22} />
+              </button>
+              <div>
+                <h1 className="font-semibold text-black text-lg">
+                  {widgetData?.settings?.headerTitle || "Chat with us"}
+                </h1>
+                <p className="text-xs text-green-600">Online</p>
+              </div>
             </div>
+            {login && (
+              <button
+                onClick={clearSession}
+                disabled={!allowedAllActions}
+                className="text-gray-600 hover:text-black hover:bg-gray-100 rounded-full p-2.5 transition-colors"
+              >
+                <FaPowerOff size={20} />
+              </button>
+            )}
           </div>
-          {login && (
-            <button
-              onClick={clearSession}
-              disabled={!allowedAllActions}
-              className="text-gray-600 hover:text-black hover:bg-gray-100 rounded-full p-2.5 transition-colors"
-            >
-              <FaPowerOff size={20} />
-            </button>
-          )}
+
+          <ChatTabs
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            primaryColor={primaryColor}
+            disabled={!allowedAllActions}
+          />
         </div>
 
-        {/* Tabs */}
-        <ChatTabs
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          primaryColor={primaryColor}
-          disabled={!allowedAllActions}
-        />
         {/* <div className="bg-white border-b border-gray-200 px-3 flex-shrink-0">
           <div className="flex space-x-8">
             <button
@@ -400,8 +430,7 @@ function ChatWidget({
           </div>
         </div> */}
 
-        {/* Content */}
-        <div className="flex-1 bg-gray-50 min-h-0">
+        <div className="flex-1 bg-gray-50 min-h-0 overflow-hidden">
           {activeTab === "chat" ? (
             <NewChatTab
               primaryColor={primaryColor}
@@ -422,7 +451,6 @@ function ChatWidget({
     </>
   ) : null;
 }
-
 
 // const ChatWidget = ({
 //   viewMode = "desktop",
