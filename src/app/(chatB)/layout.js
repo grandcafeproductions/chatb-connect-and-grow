@@ -1,4 +1,3 @@
-import "./globals.css";
 import { cache } from "react";
 import { getPublishedWebsitePageApi } from "@/api/businessWebsite/websitePage/websitePageApi";
 import ChatWidgetLayout from "@/components/website/widget/chatWidget/chatWidgetLayout";
@@ -28,7 +27,7 @@ export default async function RootLayout({ children }) {
   return (
     <>
       {children}
-      <div className="hidden md:block text-black">
+      <div className=" text-black">
         <ChatWidgetLayout widgetData={chatWidget} />
       </div>
     </>
