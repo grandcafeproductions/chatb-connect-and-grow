@@ -4,9 +4,6 @@ import "./globals.css";
 import SocketNotificationSound from "@/lib/socket/socketNotificationSound";
 import { SnackbarProvider } from "@/context/userSnackbarContext";
 import Script from "next/script";
-import { cache } from "react";
-import { getPublishedWebsitePageApi } from "@/api/businessWebsite/websitePage/websitePageApi";
-import ChatWidgetLayout from "@/components/website/widget/chatWidget/chatWidgetLayout";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -68,30 +65,8 @@ export const metadata = {
   },
 };
 
-const getHomePageData = cache(async () => {
-  try {
-    const response = await getPublishedWebsitePageApi({
-      customRoute: "/",
-      callingPage: "home",
-    });
-
-    if (response.message === "success" && response.websitePage) {
-      return { ...response };
-    }
-    return null;
-  } catch (error) {
-    console.error("Error fetching home page data:", error);
-    return null;
-  }
-});
-
-export default async function RootLayout({ children }) {
+export default function RootLayout({ children }) {
   const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-6FHTZ7EWR8";
-
-  const pageDetailsData = await getHomePageData();
-  const installedWidgets = pageDetailsData?.installedWidgets;
-  const chatWidget = installedWidgets?.find((w) => w.type === "chatWidget");
-
   return (
     <html lang="en">
       <body
@@ -100,10 +75,6 @@ export default async function RootLayout({ children }) {
       >
         <SnackbarProvider>
           {children}
-
-          {/* <div className="hidden md:block text-black">
-            <ChatWidgetLayout widgetData={chatWidget} />
-          </div> */}
         </SnackbarProvider>
         <SocketNotificationSound />
 

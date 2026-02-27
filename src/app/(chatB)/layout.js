@@ -27,7 +27,7 @@ export default async function RootLayout({ children }) {
   return (
     <>
       {children}
-      <div className=" text-black">
+      <div className="text-black">
         <ChatWidgetLayout widgetData={chatWidget} />
       </div>
     </>
