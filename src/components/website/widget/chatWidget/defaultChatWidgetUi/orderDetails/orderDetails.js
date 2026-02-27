@@ -30,50 +30,38 @@ const statusConfig = {
   Active: {
     icon: Clock,
     label: "Active",
-    variant: "outline",
-    iconClass: "text-blue-600 dark:text-blue-400",
-    badgeClass:
-      "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800",
+    variant: "default",
+    color: "text-blue-500",
   },
   Completed: {
     icon: CheckCircle,
     label: "Completed",
-    variant: "outline",
-    iconClass: "text-green-600 dark:text-green-400",
-    badgeClass:
-      "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800",
+    variant: "success",
+    color: "text-green-500",
   },
   Cancelled: {
     icon: XCircle,
     label: "Cancelled",
-    variant: "outline",
-    iconClass: "text-red-600 dark:text-red-400",
-    badgeClass:
-      "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800",
+    variant: "destructive",
+    color: "text-red-500",
   },
   Processing: {
     icon: RefreshCw,
     label: "Processing",
-    variant: "outline",
-    iconClass: "text-yellow-600 dark:text-yellow-400",
-    badgeClass:
-      "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800",
+    variant: "secondary",
+    color: "text-purple-500",
   },
   Shipped: {
     icon: Truck,
     label: "Shipped",
-    variant: "outline",
-    iconClass: "text-indigo-600 dark:text-indigo-400",
-    badgeClass:
-      "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
+    variant: "default",
+    color: "text-orange-500",
   },
   Delivered: {
     icon: CheckCircle,
     label: "Delivered",
-    variant: "outline",
-    iconClass: "text-green-600 dark:text-green-400",
-    badgeClass:
-      "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800",
+    variant: "success",
+    color: "text-green-500",
   },
 };
 
@@ -85,16 +73,6 @@ const getNextPayment = (order) => {
     return order?.paymentMilestones?.find((p) => p.status === "Pending");
   }
   return null;
-};
-
-const getMilestoneStatusClass = (status) => {
-  if (status === "Paid") {
-    return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800";
-  }
-  if (status === "Cancelled") {
-    return "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800";
-  }
-  return "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800";
 };
 
 const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
@@ -214,7 +192,7 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
         fetchOrderDetails();
         setShowCancelDialog(false);
         const quickReply = `
-<div class="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 text-sm text-amber-800 dark:text-amber-200">
+<div class="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 text-sm text-amber-800 dark:text-amber-200 shadow-sm">
   <div class="text-amber-600 dark:text-amber-400 text-lg flex-shrink-0">⚠️</div>
   <div class="flex flex-col">
     <span class="font-semibold text-amber-700 dark:text-amber-300 mb-1">Cancellation Request Submitted</span>
@@ -243,7 +221,7 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
       console.error(error);
 
       const quickReply = `
-<div class="flex items-start gap-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-sm text-red-800 dark:text-red-200">
+<div class="flex items-start gap-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-sm text-red-800 dark:text-red-200 shadow-sm">
   <div class="text-red-600 dark:text-red-400 text-lg flex-shrink-0">❌</div>
   <div class="flex flex-col">
     <span class="font-semibold text-red-700 dark:text-red-300 mb-1">Request Failed</span>
@@ -283,10 +261,10 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
   if (loading) {
     return (
       <div className="h-full flex items-center justify-center p-4">
-        <div className="w-full max-w-sm border border-gray-200 dark:border-gray-700 rounded-lg p-6 text-center bg-white dark:bg-gray-900">
-          <RefreshCw className="h-8 w-8 mx-auto mb-4 animate-spin text-gray-500 dark:text-gray-400" />
-          <p className="text-gray-600 dark:text-gray-400">Loading order details...</p>
-        </div>
+        <Card className="p-6 text-center">
+          <RefreshCw className="h-8 w-8 mx-auto mb-4 animate-spin text-blue-500" />
+          <p className="text-gray-600">Loading order details...</p>
+        </Card>
       </div>
     );
   }
@@ -294,14 +272,14 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
   if (!order) {
     return (
       <div className="h-full flex items-center justify-center p-4">
-        <div className="w-full max-w-sm border border-gray-200 dark:border-gray-700 rounded-lg p-6 text-center bg-white dark:bg-gray-900">
-          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-gray-400 dark:text-gray-500" />
+        <Card className="p-6 text-center">
+          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-gray-400" />
           <h2 className="text-xl font-semibold mb-2">Order Not Found</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-4">
+          <p className="text-gray-600 mb-4">
             {`The order you're looking for doesn't exist.`}
           </p>
           <Button onClick={onClose}>Back to Orders</Button>
-        </div>
+        </Card>
       </div>
     );
   }
@@ -315,29 +293,29 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
   const finalAmount = calculateWorkflowFinalAmount(order);
 
   return (
-    <div className="h-full flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="h-full flex flex-col bg-gray-50">
       {/* Header - Fixed */}
-      <div className="flex-shrink-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 py-4">
+      <div className="flex-shrink-0 bg-white border-b border-gray-200 px-4 py-4 shadow-sm">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
-            className="hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="hover:bg-gray-100"
             onClick={onClose}
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex-1">
-            <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">Order Details</h1>
+            <h1 className="text-lg font-bold text-gray-900">Order Details</h1>
             <div className="flex items-center gap-2">
-              <p className="text-sm text-gray-600 dark:text-gray-400">{order?.orderId}</p>
+              <p className="text-sm text-gray-600">{order?.orderId}</p>
             </div>
           </div>
           <Badge
             variant={statusInfo.variant}
-            className={`flex items-center gap-1.5 ${statusInfo.badgeClass}`}
+            className="flex items-center gap-1.5"
           >
-            <StatusIcon className={`h-3.5 w-3.5 ${statusInfo.iconClass}`} />
+            <StatusIcon className="h-3.5 w-3.5" />
             {statusInfo.label}
           </Badge>
         </div>
@@ -347,8 +325,8 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
       <div className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-4 max-w-4xl mx-auto">
           {/* Order Items */}
-          <Card className="p-6 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-none">
-            <h2 className="font-semibold text-lg mb-4 text-gray-900 dark:text-gray-100">
+          <Card className="p-6 border border-gray-200">
+            <h2 className="font-semibold text-lg mb-4 text-gray-900">
               Items ({order?.items?.length || 0})
             </h2>
 
@@ -374,10 +352,10 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
                   return (
                     <div
                       key={item?.itemId || index}
-                      className="py-3 border-b border-gray-200 dark:border-gray-700 last:border-0"
+                      className="py-3 border-b border-gray-100 last:border-0"
                     >
                       <div className="flex gap-3 mb-2">
-                        <div className="h-12 w-12 rounded bg-gray-100 dark:bg-gray-800 flex-shrink-0 overflow-hidden flex items-center justify-center">
+                        <div className="h-12 w-12 rounded bg-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
                           {item?.image ? (
                             <img
                               src={item?.image}
@@ -385,11 +363,11 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <Package className="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                            <Package className="h-4 w-4 text-gray-400" />
                           )}
                         </div>
                         <div className="flex-1">
-                          <p className="font-medium text-gray-900 dark:text-gray-100">
+                          <p className="font-medium text-gray-900">
                             {item?.description || item?.itemId || "N/A"}
                           </p>
                         </div>
@@ -397,15 +375,15 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
 
                       <div className="grid grid-cols-2 gap-4 text-sm ml-15">
                         <div>
-                          <p className="text-gray-600 dark:text-gray-400">
+                          <p className="text-gray-600">
                             Quantity: {quantity} {item?.quantityUnit || "pcs"}
                           </p>
                           {basePrice > 0 && (
-                            <p className="text-gray-400 dark:text-gray-500 line-through mt-1">
+                            <p className="text-gray-400 line-through mt-1">
                               Original: {formatToINR(basePrice)}
                             </p>
                           )}
-                          <p className="text-gray-900 dark:text-gray-100 font-medium mt-1">
+                          <p className="text-gray-900 font-medium mt-1">
                             Sale Price: {formatToINR(salePrice)}
                           </p>
                         </div>
@@ -417,14 +395,14 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
                               {discountPercent > 0 && ` (${discountPercent}%)`}
                             </p>
                           )}
-                          <p className="text-gray-900 dark:text-gray-100 mt-1">
+                          <p className="text-gray-900 mt-1">
                             Net: {formatToINR(netAmount)}
                           </p>
-                          <p className="text-gray-600 dark:text-gray-400 mt-1">
+                          <p className="text-gray-600 mt-1">
                             GST ({item?.gstPercentage || 0}%):{" "}
                             {formatToINR(gstAmount)}
                           </p>
-                          <p className="font-semibold text-gray-900 dark:text-gray-100 mt-2">
+                          <p className="font-semibold text-gray-900 mt-2">
                             Total: {formatToINR(totalAmount)}
                           </p>
                         </div>
@@ -441,10 +419,10 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
                   return (
                     <div
                       key={item?.itemId || index}
-                      className="py-3 border-b border-gray-200 dark:border-gray-700 last:border-0"
+                      className="py-3 border-b border-gray-100 last:border-0"
                     >
                       <div className="flex gap-3 mb-2">
-                        <div className="h-12 w-12 rounded bg-gray-100 dark:bg-gray-800 flex-shrink-0 overflow-hidden flex items-center justify-center">
+                        <div className="h-12 w-12 rounded bg-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
                           {item?.image ? (
                             <img
                               src={item?.image}
@@ -452,11 +430,11 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <Package className="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                            <Package className="h-4 w-4 text-gray-400" />
                           )}
                         </div>
                         <div className="flex-1">
-                          <p className="font-medium text-gray-900 dark:text-gray-100">
+                          <p className="font-medium text-gray-900">
                             {item?.description || item?.itemId || "N/A"}
                           </p>
                         </div>
@@ -464,16 +442,16 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
 
                       <div className="grid grid-cols-2 gap-4 text-sm ml-15">
                         <div>
-                          <p className="text-gray-600 dark:text-gray-400">
+                          <p className="text-gray-600">
                             Quantity: {quantity} {item?.quantityUnit || "pcs"}
                           </p>
-                          <p className="text-gray-900 dark:text-gray-100 font-medium mt-1">
+                          <p className="text-gray-900 font-medium mt-1">
                             Rate: {formatToINR(rate)}
                           </p>
                         </div>
 
                         <div className="text-right">
-                          <p className="font-semibold text-gray-900 dark:text-gray-100 mt-2">
+                          <p className="font-semibold text-gray-900 mt-2">
                             Total: {formatToINR(total)}
                           </p>
                         </div>
@@ -486,23 +464,23 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
                 return (
                   <div
                     key={item?.itemId || index}
-                    className="py-3 border-b border-gray-200 dark:border-gray-700 last:border-0"
+                    className="py-3 border-b border-gray-100 last:border-0"
                   >
                     <div className="flex gap-3">
-                      <div className="h-12 w-12 rounded bg-gray-100 dark:bg-gray-800 flex-shrink-0 overflow-hidden flex items-center justify-center">
-                        <Package className="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                      <div className="h-12 w-12 rounded bg-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
+                        <Package className="h-4 w-4 text-gray-400" />
                       </div>
                       <div className="flex-1">
-                        <p className="font-medium text-gray-900 dark:text-gray-100">
+                        <p className="font-medium text-gray-900">
                           {item?.description || item?.itemId || "N/A"}
                         </p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-sm text-gray-600">
                           {quantity} {item?.quantityUnit || "pcs"} ×{" "}
                           {formatToINR(item?.amount || 0)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold text-gray-900 dark:text-gray-100">
+                        <p className="font-semibold text-gray-900">
                           {formatToINR((item?.amount || 0) * quantity)}
                         </p>
                       </div>
@@ -513,15 +491,15 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
             </div>
 
             {/* Summary Section */}
-            <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-              <h3 className="font-semibold text-lg mb-4 text-gray-900 dark:text-gray-100">
+            <div className="mt-6 pt-6 border-t border-gray-200">
+              <h3 className="font-semibold text-lg mb-4 text-gray-900">
                 Order Summary
               </h3>
 
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-600 dark:text-gray-400">Sub Total:</span>
-                  <span className="text-gray-900 dark:text-gray-100">
+                  <span className="text-gray-600">Sub Total:</span>
+                  <span className="text-gray-900">
                     {formatToINR(order?.subtotal || 0)}
                   </span>
                 </div>
@@ -536,8 +514,8 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
 
                 {isStandardOrder && (
                   <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Net Amount:</span>
-                    <span className="text-gray-900 dark:text-gray-100">
+                    <span className="text-gray-600">Net Amount:</span>
+                    <span className="text-gray-900">
                       {formatToINR(order?.afterDiscount || 0)}
                     </span>
                   </div>
@@ -545,13 +523,13 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
 
                 {/* GST Calculation */}
                 <div className="flex justify-between">
-                  <span className="text-gray-600 dark:text-gray-400">
+                  <span className="text-gray-600">
                     {isWorkflowOrder
                       ? `GST (${order?.gstPercentage || 0}%)`
                       : "Total GST"}
                     :
                   </span>
-                  <span className="text-gray-900 dark:text-gray-100">
+                  <span className="text-gray-900">
                     {formatToINR(
                       isWorkflowOrder ? gstAmount : order?.totalGst || 0
                     )}
@@ -560,16 +538,16 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
 
                 {order?.shippingCost > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Shipping Cost:</span>
-                    <span className="text-gray-900 dark:text-gray-100">
+                    <span className="text-gray-600">Shipping Cost:</span>
+                    <span className="text-gray-900">
                       {formatToINR(order?.shippingCost || 0)}
                     </span>
                   </div>
                 )}
 
-                <div className="flex justify-between text-base font-semibold mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-                  <span className="text-gray-900 dark:text-gray-100">Grand Total:</span>
-                  <span className="text-gray-900 dark:text-gray-100">
+                <div className="flex justify-between text-base font-semibold mt-3 pt-3 border-t border-gray-200">
+                  <span className="text-gray-900">Grand Total:</span>
+                  <span className="text-gray-900">
                     {formatToINR(
                       isWorkflowOrder ? finalAmount : order?.finalAmount || 0
                     )}
@@ -581,36 +559,36 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
 
           {/* Shipping Address */}
           {order?.shippingDetails?.[0]?.shipToAddress && (
-            <Card className="p-6 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-none">
-              <h2 className="font-semibold text-lg mb-4 flex items-center gap-2 text-gray-900 dark:text-gray-100">
+            <Card className="p-6 border border-gray-200">
+              <h2 className="font-semibold text-lg mb-4 flex items-center gap-2 text-gray-900">
                 <MapPin className="h-5 w-5 text-red-500" />
                 Shipping Address
               </h2>
               <div className="space-y-1 text-sm">
-                <p className="font-medium text-gray-900 dark:text-gray-100">
+                <p className="font-medium text-gray-900">
                   {order?.shippingDetails[0].shipToAddress?.name}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-gray-600">
                   {order?.shippingDetails[0].shipToAddress?.addressLine1}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-gray-600">
                   {order?.shippingDetails[0].shipToAddress?.city},{" "}
                   {order?.shippingDetails[0].shipToAddress?.state}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-gray-600">
                   {order?.shippingDetails[0].shipToAddress?.pincode}
                 </p>
-                <div className="flex items-center gap-2 mt-3 text-gray-600 dark:text-gray-400">
+                <div className="flex items-center gap-2 mt-3 text-gray-600">
                   <span>{order?.shippingDetails[0].shipToAddress?.phone}</span>
                 </div>
                 <div className="flex gap-4 text-sm">
                   {order?.shippingDetails[0].weight && (
-                    <span className="text-gray-600 dark:text-gray-400">
+                    <span className="text-gray-600">
                       Weight: {order?.shippingDetails[0].weight}g
                     </span>
                   )}
                   {order?.shippingDetails[0].dimensions && (
-                    <span className="text-gray-600 dark:text-gray-400">
+                    <span className="text-gray-600">
                       Dimensions: {order?.shippingDetails[0].dimensions.length}×
                       {order?.shippingDetails[0].dimensions.width}×
                       {order?.shippingDetails[0].dimensions.height}cm
@@ -623,33 +601,38 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
 
           {/* Payment Milestones */}
           {order?.paymentMilestones?.length > 0 && (
-            <Card className="p-6 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-none">
-              <h2 className="font-semibold text-lg mb-4 flex items-center gap-2 text-gray-900 dark:text-gray-100">
-                <CreditCard className="h-5 w-5 text-gray-600 dark:text-gray-300" />
+            <Card className="p-6 border border-gray-200">
+              <h2 className="font-semibold text-lg mb-4 flex items-center gap-2 text-gray-900">
+                <CreditCard className="h-5 w-5 text-green-500" />
                 Payment Details
               </h2>
               <div className="space-y-3">
                 {order?.paymentMilestones.map((milestone, index) => (
                   <div
                     key={index}
-                    className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 bg-gray-50 dark:bg-gray-800/60"
+                    className="border border-gray-200 rounded-lg p-3"
                   >
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <p className="font-medium text-gray-900 dark:text-gray-100">
+                        <p className="font-medium text-gray-900">
                           {milestone.label}
                         </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                        <p className="text-sm text-gray-500">
                           Due: {formatDateToDDMMYYYY(milestone.dueDate)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold text-gray-900 dark:text-gray-100">
+                        <p className="font-semibold text-gray-900">
                           {formatToINR(milestone.amount)}
                         </p>
                         <Badge
-                          variant="outline"
-                          className={getMilestoneStatusClass(milestone.status)}
+                          variant={
+                            milestone.status === "Paid"
+                              ? "success"
+                              : milestone.status === "Cancelled"
+                              ? "destructive"
+                              : "secondary"
+                          }
                         >
                           {milestone.status}
                         </Badge>
@@ -671,13 +654,13 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
                     {/* Refund History */}
                     {milestone.refunds?.length > 0 && (
                       <div className="mt-2">
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                        <p className="text-xs text-gray-500 mb-1">
                           Refund History:
                         </p>
                         {milestone.refunds.map((refund, rIndex) => (
                           <div
                             key={rIndex}
-                            className="text-xs text-gray-600 dark:text-gray-400 flex justify-between"
+                            className="text-xs text-gray-600 flex justify-between"
                           >
                             <span>
                               {formatToINR(refund.refundAmount)} -{" "}
@@ -698,7 +681,7 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
         </div>
         {order?.userCancellationRequests?.length >
         0 ? null : (paymentIntegrationData && paymentDetails) || canCancel ? (
-          <div className="flex gap-2 w-full bg-white dark:bg-gray-900 sticky bottom-0 p-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="flex gap-2 w-full bg-white sticky bottom-0  p-4">
             {paymentIntegrationData && paymentDetails && (
               <button
                 onClick={() => handlePayButtonClick(order)}
@@ -725,9 +708,9 @@ const OrderDetails = ({ onClose, orderId, customerAuthData }) => {
       {/* Cancel Order Dialog */}
       {showCancelDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <Card className="p-6 max-w-sm w-full shadow-none border border-gray-200 dark:border-gray-700">
+          <Card className="p-6 max-w-sm w-full">
             <h3 className="text-lg font-semibold mb-2">Cancel Order</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-gray-600 mb-4">
               {`Your order cancellation and refund depend on the current order
               status. The seller may decline your cancellation request if the
               order is already processed or out for delivery. This order may or

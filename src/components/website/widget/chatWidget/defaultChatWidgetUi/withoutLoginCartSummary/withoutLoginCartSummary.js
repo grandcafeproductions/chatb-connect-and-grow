@@ -1,17 +1,24 @@
 const STORAGE_LIMIT = 4.5 * 1024 * 1024; // 4.5MB (leave 0.5MB buffer)
 const MAX_CART_ITEMS = 100; // Reasonable limit for guest cart
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, ShoppingBag } from "lucide-react";
 import AlertModal from "@/components/ui/modal/alertModal";
 import { useRouter } from "next/navigation";
 import { formatToINR } from "@/utils/price/priceUtil";
+import {
+  chatWidgetSideRemoveFromCartItemApi,
+  getChatWidgetSideCartApi,
+  websiteVerifySessionOnServer,
+} from "@/api/businessWebsite/chatWidget/chatWidgetApi";
+import { decryptData } from "@/utils/cryptoJS/cryptoJs";
 import DeliveryAddressUI from "@/components/website/widget/chatWidget/defaultChatWidgetUi/topicSelector/deliveryAddressUi";
+import useDebouncedCartUpdate from "@/hooks/chatWidget/cart/useDebouncedCartUpdate";
 import useDebouncedTotalAmount from "@/hooks/chatWidget/cart/useDebouncedTotalAmount";
-import { useCart } from "@/components/businessProfileTemplate/context/v1CartContext";
 
 const WithoutLoginCartSummary = ({ baseUrl = "", goBack, setAllMessages }) => {
-  const { cart, customerAuthData, removeFromCart, updateCartItem } = useCart();
+  const [customerAuthData, setCustomerAuthData] = useState(null);
+
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -19,26 +26,127 @@ const WithoutLoginCartSummary = ({ baseUrl = "", goBack, setAllMessages }) => {
   });
 
   const [deliveryAddress, setDeliveryAddress] = useState(null);
-  const [loading, setLoading] = useState(cart?.length > 0 ? false : true);
+  const [cart, setCart] = useState([]);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { debouncedUpdateCartItem, CartLoading } = useDebouncedCartUpdate(
+    cart,
+    setCart
+  );
   const { totalSummary, loading: totalSummaryLoading } =
-    useDebouncedTotalAmount(cart, deliveryAddress);
-
-  useEffect(() => {
-    setTimeout(() => setLoading(false), 1000);
-  }, []);
+    useDebouncedTotalAmount(cart, customerAuthData, deliveryAddress);
 
   const isDeliveryAddressRequired = cart?.some(
     (item) => item.itemType === "product" && item?.shipping?.available
   );
 
-    const handleViewItemDetails = (item) => {
-    router.push(
-      `${baseUrl}/${item?.itemType === "product" ? "product" : "service"}/${
-        item?.slug
-      }`
-    );
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const sessionEncrypted = localStorage.getItem("chatSession");
+        if (!sessionEncrypted) {
+          return;
+        }
+
+        // Decrypt and validate session structure
+        const session = await decryptData(JSON.parse(sessionEncrypted));
+        if (!session?.customerId) {
+          return;
+        }
+
+        // Normalize domains for comparison
+        const normalizeDomain = (domain) =>
+          domain.replace(/^www\./, "").toLowerCase();
+
+        const currentDomain = normalizeDomain(window.location.hostname);
+        const sessionDomain = normalizeDomain(session.hostname);
+
+        // Check expiration with 100-hour validity and 5-minute buffer
+        const expiresAt = new Date(session.expiresAt);
+        const now = new Date();
+        const bufferTime = 5 * 60 * 1000; // 5 minutes in milliseconds
+        const sessionDuration = 100 * 60 * 60 * 1000; // 100 hours in milliseconds
+
+        // Session is valid if:
+        // 1. Current time is before expiration (with buffer)
+        // 2. Session hasn't existed longer than 100 hours
+        const isValidTime =
+          expiresAt > new Date(now.getTime() - bufferTime) &&
+          now - new Date(session.expiresAt) < sessionDuration;
+
+        if (currentDomain !== sessionDomain || !isValidTime) {
+          return;
+        }
+
+        try {
+          const response = await websiteVerifySessionOnServer({
+            customerId: session.customerId,
+            phoneNumber: session.phoneNumber,
+            countryCode: session.countryCode,
+            subdomain: session.hostname,
+          });
+
+          if (response?.message === "success") {
+            setCustomerAuthData(session);
+            return;
+          }
+        } catch (error) {
+          console.error(
+            "Session verification failed (attempt left: ${retries})",
+            error
+          );
+        }
+      } catch (error) {
+        console.error("Session check error:", error);
+      }
+    };
+
+    checkSession();
+  }, []);
+
+  const getChatWidgetCustomerCartData = async () => {
+    if (!customerAuthData?.customerId) {
+      // For guest users: get cart from localStorage
+      const raw = localStorage.getItem("webCart") || "[]"; // safe fallback to an empty array JSON [1]
+
+      try {
+        const parsed = JSON.parse(raw); // parse only once [1]
+        const cartArray = Array.isArray(parsed) ? parsed : []; // validate shape [2]
+        setCart(cartArray); // update state with a proper array [1]
+
+        // Store the count as a simple string; localStorage values are strings
+        localStorage.setItem("webCartTotalCount", String(cartArray.length)); // e.g., "0", "3" [2]
+      } catch (error) {
+        console.error("Error parsing cart from localStorage:", error); // logging helps debug malformed entries [1]
+        localStorage.removeItem("webCart"); // clear bad data to prevent loops [1]
+        setCart([]); // reset state to a safe default [1]
+        localStorage.setItem("webCartTotalCount", "0"); // keep count consistent [2]
+      } finally {
+        setTimeout(() => setLoading(false), 1000);
+      }
+      return;
+    }
+    try {
+      const response = await getChatWidgetSideCartApi({
+        customerId: customerAuthData?.customerId,
+      });
+      if (response.message == "success") {
+        setCart(response?.data || []);
+        localStorage.setItem(
+          "webCartTotalCount",
+          JSON.stringify(response?.data?.length || 0)
+        );
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setTimeout(() => setLoading(false), 1000);
+    }
   };
+
+  useEffect(() => {
+    getChatWidgetCustomerCartData();
+  }, [customerAuthData?.customerId]);
 
   const saveToLocalStorage = (cartData) => {
     try {
@@ -79,6 +187,80 @@ const WithoutLoginCartSummary = ({ baseUrl = "", goBack, setAllMessages }) => {
       }
 
       return false;
+    }
+  };
+
+  const removeFromCart = async (index) => {
+    if (!customerAuthData?.customerId) {
+      // For guest users: use localStorage
+      const updatedCart = cart.filter((_, i) => i !== index);
+      saveToLocalStorage(updatedCart);
+      setCart(updatedCart);
+      localStorage.setItem(
+        "webCartTotalCount",
+        JSON.stringify(updatedCart?.length || 0)
+      );
+      return;
+    }
+
+    try {
+      const values = {
+        index: index,
+        customerId: customerAuthData?.customerId,
+      };
+      const response = await chatWidgetSideRemoveFromCartItemApi(values);
+      if (response?.message == "success" && response?.data) {
+        setCart(response?.data || []);
+        localStorage.setItem(
+          "webCartTotalCount",
+          JSON.stringify(response?.data?.length || 0)
+        );
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const updateCartItem = async (index, field, value) => {
+    if (!customerAuthData?.customerId) {
+      let updatedCart = [];
+      // For guest users: use localStorage
+      if (field === "selectedVariant") {
+        updatedCart = cart.map((item, i) =>
+          i === index
+            ? {
+                ...item,
+                [field]: value,
+                ["quantity"]: 1,
+                updatedAt: Date.now(),
+              }
+            : item
+        );
+      } else {
+        updatedCart = cart.map((item, i) =>
+          i === index
+            ? { ...item, [field]: value, updatedAt: Date.now() }
+            : item
+        );
+      }
+      saveToLocalStorage(updatedCart);
+      setCart(updatedCart);
+      localStorage.setItem(
+        "webCartTotalCount",
+        JSON.stringify(updatedCart?.length || 0)
+      );
+      return;
+    }
+
+    try {
+      debouncedUpdateCartItem(
+        index,
+        field,
+        value,
+        customerAuthData?.customerId
+      );
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -272,6 +454,10 @@ const WithoutLoginCartSummary = ({ baseUrl = "", goBack, setAllMessages }) => {
     goBack();
   };
 
+  const onTabChange = (action) => {
+    router.push(`${baseUrl}/chat?source=cart_summary`);
+  };
+
   if (loading) {
     return (
       <div
@@ -396,7 +582,6 @@ const WithoutLoginCartSummary = ({ baseUrl = "", goBack, setAllMessages }) => {
                       src={item?.images[0]}
                       alt={item?.name}
                       className="w-16 h-16 object-cover rounded"
-                      onClick={() => handleViewItemDetails(item)}
                     />
                   ) : item?.video ? (
                     <video
@@ -413,9 +598,9 @@ const WithoutLoginCartSummary = ({ baseUrl = "", goBack, setAllMessages }) => {
                     </div>
                   )}
                   <div className="flex-1">
-                    <h4 onClick={() => handleViewItemDetails(item)} className="text-sm font-medium line-clamp-2">{item?.name}</h4>
+                    <h4 className="text-sm font-medium">{item?.name}</h4>
                     {item?.description ? (
-                      <p onClick={() => handleViewItemDetails(item)} className="text-xs text-gray-500 mb-3 line-clamp-2">
+                      <p className="text-xs text-gray-500 mb-3 line-clamp-2">
                         {item?.description || ""}
                       </p>
                     ) : null}

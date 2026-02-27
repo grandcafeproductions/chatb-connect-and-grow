@@ -12,34 +12,34 @@ import {
   ChevronRight,
   XCircle,
 } from "lucide-react";
+import { decryptData } from "@/utils/cryptoJS/cryptoJs";
 import { getChatWidgetSideGetOrdersApi } from "@/api/businessWebsite/chatWidget/chatWidgetApi";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import OrderDetails from "./orderDetails/orderDetails";
-import { useCart } from "@/components/businessProfileTemplate/context/v1CartContext";
 
 const statusConfig = {
-  Active: { icon: Clock, label: "Active" },
-  Completed: { icon: CheckCircle, label: "Completed" },
-  Draft: { icon: AlertCircle, label: "Draft" },
-  Cancelled: { icon: XCircle, label: "Cancelled" },
-  Processing: { icon: Package, label: "Processing" },
-  Shipped: { icon: Package, label: "Shipped" },
-  Delivered: { icon: CheckCircle, label: "Delivered" },
+  Active: { icon: Clock, label: "Active", variant: "warning" },
+  Completed: { icon: CheckCircle, label: "Completed", variant: "success" },
+  Draft: { icon: AlertCircle, label: "Draft", variant: "secondary" },
+  Cancelled: { icon: XCircle, label: "Cancelled", variant: "destructive" },
+  Processing: { icon: Package, label: "Processing", variant: "info" },
+  Shipped: { icon: Package, label: "Shipped", variant: "info" },
+  Delivered: { icon: CheckCircle, label: "Delivered", variant: "success" },
 };
 
 const statusIcons = {
-  Active: <Clock size={14} className="text-blue-600 dark:text-blue-400" />,
-  Completed: <CheckCircle size={14} className="text-green-600 dark:text-green-400" />,
-  Draft: <AlertCircle size={14} className="text-yellow-600 dark:text-yellow-400" />,
-  Cancelled: <XCircle size={14} className="text-red-600 dark:text-red-400" />,
-  Processing: <Package size={14} className="text-amber-600 dark:text-amber-400" />,
-  Shipped: <Package size={14} className="text-indigo-600 dark:text-indigo-400" />,
-  Delivered: <CheckCircle size={14} className="text-green-600 dark:text-green-400" />,
+  Active: <Clock size={14} className="text-blue-500" />,
+  Completed: <CheckCircle size={14} className="text-green-500" />,
+  Draft: <AlertCircle size={14} className="text-yellow-500" />,
+  Cancelled: <XCircle size={14} className="text-red-500" />,
+  Processing: <Package size={14} className="text-purple-500" />,
+  Shipped: <Package size={14} className="text-indigo-500" />,
+  Delivered: <CheckCircle size={14} className="text-emerald-500" />,
 };
 
-const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
-  const { customerAuthData } = useCart();
+const HistoryTab = ({ primaryColor = "#3B82F6", disabled, login }) => {
+  const [customerAuthData, setCustomerAuthData] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("createdDate");
@@ -89,37 +89,6 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
     return `${paidCount}/${totalCount} paid`;
   };
 
-  const getPaymentStatusClass = (order) => {
-    if (!order.paymentMilestones?.length) {
-      return "text-gray-500 dark:text-gray-400";
-    }
-    const paidCount = order.paymentMilestones.filter(
-      (m) => m.status === "Paid"
-    ).length;
-    const totalCount = order.paymentMilestones.length;
-    if (paidCount === 0) return "text-red-600 dark:text-red-400";
-    if (paidCount === totalCount) return "text-green-600 dark:text-green-400";
-    return "text-yellow-600 dark:text-yellow-400";
-  };
-
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case "Completed":
-      case "Delivered":
-        return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800";
-      case "Cancelled":
-        return "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800";
-      case "Draft":
-      case "Processing":
-        return "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800";
-      case "Shipped":
-        return "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800";
-      case "Active":
-      default:
-        return "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800";
-    }
-  };
-
   const getRefundStatus = (order) => {
     if (!order.paymentMilestones?.length) return null;
 
@@ -151,6 +120,32 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
       0
     );
   };
+
+  const clearSession = () => {
+    localStorage.removeItem("chatSession");
+    localStorage.removeItem("userAccessToken");
+    document.cookie = "chatSession=; Max-Age=0; path=/";
+  };
+
+  const handleGetAuthData = async () => {
+    const sessionEncrypted = localStorage.getItem("chatSession");
+    if (!sessionEncrypted) {
+      clearSession();
+      return;
+    }
+
+    const session = await decryptData(JSON.parse(sessionEncrypted));
+    if (!session?.customerId) {
+      clearSession();
+      return;
+    }
+    setCustomerAuthData(session);
+  };
+
+  useEffect(() => {
+    if (disabled) return;
+    handleGetAuthData();
+  }, [disabled]);
 
   const getChatWidgetSideGetOrders = useCallback(async () => {
     if (!customerAuthData?.customerId || !login) {
@@ -185,8 +180,9 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
   ]);
 
   useEffect(() => {
+    if (disabled) return;
     getChatWidgetSideGetOrders();
-  }, [getChatWidgetSideGetOrders]);
+  }, [getChatWidgetSideGetOrders, disabled]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
@@ -197,23 +193,23 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
     <OrderDetails
       orderId={selectedOrder?._id}
       customerAuthData={customerAuthData}
-      onClose={() => setSelectedOrder(null)}
+      onClose={()=>setSelectedOrder(null)}
     />
   ) : (
-    <div className="history-tab p-3 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-lg border border-gray-200 dark:border-gray-700 overflow-y-auto">
+    <div className="history-tab p-3 bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-y-auto">
       {/* Search and Filters */}
       {login && (
         <div className="mb-3">
           <div className="relative mb-2">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400 dark:text-gray-500" />
+              <Search className="h-4 w-4 text-gray-400" />
             </div>
             <input
               type="text"
               placeholder="Search orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-400/40 focus:border-gray-400"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
             />
           </div>
 
@@ -235,7 +231,7 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-sm px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-gray-400/40 focus:border-gray-400"
+                className="text-sm px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
               >
                 <option value="all">All Status</option>
                 <option value="Draft">Draft</option>
@@ -250,7 +246,7 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="text-sm px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-gray-400/40 focus:border-gray-400"
+                className="text-sm px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
               >
                 <option value="createdDate">Sort by Date</option>
                 <option value="finalAmount">Sort by Amount</option>
@@ -264,7 +260,7 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
       <div className="space-y-2">
         {!login ? (
           <div className="text-center py-4 text-gray-500 dark:text-gray-400 min-h-56 flex flex-col justify-center items-center">
-            <FileText className="w-8 h-8 text-gray-400 dark:text-gray-500 mx-auto mb-2" />
+            <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
             <p className="text-sm">You are not logged in</p>
           </div>
         ) : isInitialLoading ? (
@@ -282,7 +278,7 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
           ))
         ) : orders.length === 0 ? (
           <div className="text-center py-4 text-gray-500 dark:text-gray-400">
-            <FileText className="w-8 h-8 text-gray-400 dark:text-gray-500 mx-auto mb-2" />
+            <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
             <p className="text-sm">No orders found</p>
           </div>
         ) : (
@@ -297,20 +293,21 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
             return (
               <Card
                 key={order._id}
-                className="p-4 cursor-pointer border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-none"
+                className="p-4 cursor-pointer transition-all hover:shadow-elevated active:scale-[0.98] border border-gray-200 dark:border-gray-700"
+                style={{ boxShadow: "var(--shadow-card)" }}
                 onClick={() => onOrderClick?.(order)}
               >
                 {/* Order Header */}
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <p className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
+                    <p className="font-semibold text-foreground dark:text-white text-sm">
                       {order.orderId}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-1">
+                    <p className="text-xs text-muted-foreground dark:text-gray-400 mt-1 line-clamp-1">
                       {order.title}
                     </p>
                   </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                  <p className="text-sm text-muted-foreground dark:text-gray-400 whitespace-nowrap">
                     {formatDate(order.createdDate)}
                   </p>
                 </div>
@@ -318,21 +315,19 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
                 {/* Order Details */}
                 <div className="mb-3 space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-gray-500 dark:text-gray-400">
+                    <span className="text-muted-foreground dark:text-gray-400">
                       Amount:
                     </span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    <span className="font-semibold text-foreground dark:text-white">
                       {formatCurrency(order.finalAmount)}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-gray-500 dark:text-gray-400">
+                    <span className="text-muted-foreground dark:text-gray-400">
                       Payments:
                     </span>
-                    <span
-                      className={`font-medium ${getPaymentStatusClass(order)}`}
-                    >
+                    <span className="font-medium">
                       {getPaymentStatus(order)}
                     </span>
                   </div>
@@ -340,14 +335,14 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
                   {/* Refund Status */}
                   {refundStatus && (
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-gray-500 dark:text-gray-400">
+                      <span className="text-muted-foreground dark:text-gray-400">
                         Refund:
                       </span>
                       <span
                         className={`font-medium ${
                           refundStatus === "Fully Refunded"
-                            ? "text-green-600"
-                            : "text-orange-600"
+                            ? "text-green-600 dark:text-green-400"
+                            : "text-orange-600 dark:text-orange-400"
                         }`}
                       >
                         {refundStatus}
@@ -358,10 +353,10 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
                   {/* Show total refunded amount if any */}
                   {totalRefunded > 0 && (
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-gray-500 dark:text-gray-400">
+                      <span className="text-muted-foreground dark:text-gray-400">
                         Refunded:
                       </span>
-                      <span className="font-medium text-green-600">
+                      <span className="font-medium text-green-600 dark:text-green-400">
                         {formatCurrency(totalRefunded)}
                       </span>
                     </div>
@@ -371,13 +366,13 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
                 {/* Progress Bar */}
                 {progress > 0 && (
                   <div className="mb-3">
-                    <div className="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400 mb-1">
+                    <div className="flex justify-between items-center text-xs text-muted-foreground dark:text-gray-400 mb-1">
                       <span>Progress</span>
                       <span>{progress}%</span>
                     </div>
                     <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                       <div
-                        className="h-2 rounded-full transition-all duration-300 bg-gray-500 dark:bg-gray-400"
+                        className="h-2 rounded-full transition-all duration-300 bg-blue-500 dark:bg-blue-400"
                         style={{
                           width: `${progress}%`,
                         }}
@@ -387,13 +382,11 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
                 )}
 
                 {/* Order Footer */}
-                <div className="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between pt-3 border-t border-border dark:border-gray-700">
                   <div className="flex items-center gap-2">
                     <Badge
-                      variant="outline"
-                      className={`flex items-center gap-1.5 text-xs ${getStatusBadgeClass(
-                        order.status
-                      )}`}
+                      variant={statusInfo.variant}
+                      className="flex items-center gap-1.5 text-xs"
                     >
                       <span className="text-xs">
                         {statusIcons[order.status]}
@@ -404,35 +397,32 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
                     {/* Refund Badge */}
                     {refundStatus && (
                       <Badge
-                        variant="outline"
-                        className={`text-xs ${
+                        variant={
                           refundStatus === "Fully Refunded"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800"
-                            : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800"
-                        }`}
+                            ? "default"
+                            : "outline"
+                        }
+                        className="text-xs"
                       >
                         {refundStatus === "Fully Refunded"
-                          ? "Refunded"
-                          : "Partial Refund"}
+                          ? "💸 Refunded"
+                          : "↩️ Partial Refund"}
                       </Badge>
                     )}
 
                     {/* Simple refund indicator */}
                     {hasRefund && !refundStatus && (
-                      <Badge
-                        variant="outline"
-                        className="text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800"
-                      >
-                        Refund Processed
+                      <Badge variant="outline" className="text-xs">
+                        ↩️ Refund Processed
                       </Badge>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
+                    <span className="font-semibold text-foreground dark:text-white text-sm">
                       {formatCurrency(order.finalAmount)}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground dark:text-gray-400" />
                   </div>
                 </div>
               </Card>
@@ -450,7 +440,7 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
             className={`px-3 py-1 rounded ${
               page === 1
                 ? "text-gray-400 cursor-not-allowed"
-                : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                : "text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30"
             }`}
           >
             Previous
@@ -464,7 +454,7 @@ const HistoryTab = ({ primaryColor = "#3B82F6", login }) => {
             className={`px-3 py-1 rounded ${
               page === totalPages
                 ? "text-gray-400 cursor-not-allowed"
-                : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                : "text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30"
             }`}
           >
             Next

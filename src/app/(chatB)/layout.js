@@ -1,0 +1,36 @@
+import "./globals.css";
+import { cache } from "react";
+import { getPublishedWebsitePageApi } from "@/api/businessWebsite/websitePage/websitePageApi";
+import ChatWidgetLayout from "@/components/website/widget/chatWidget/chatWidgetLayout";
+
+const getHomePageData = cache(async () => {
+  try {
+    const response = await getPublishedWebsitePageApi({
+      customRoute: "/",
+      callingPage: "home",
+    });
+
+    if (response.message === "success" && response.websitePage) {
+      return { ...response };
+    }
+    return null;
+  } catch (error) {
+    console.error("Error fetching home page data:", error);
+    return null;
+  }
+});
+
+export default async function RootLayout({ children }) {
+  const pageDetailsData = await getHomePageData();
+  const installedWidgets = pageDetailsData?.installedWidgets;
+  const chatWidget = installedWidgets?.find((w) => w.type === "chatWidget");
+
+  return (
+    <>
+      {children}
+      <div className="hidden md:block text-black">
+        <ChatWidgetLayout widgetData={chatWidget} />
+      </div>
+    </>
+  );
+}
