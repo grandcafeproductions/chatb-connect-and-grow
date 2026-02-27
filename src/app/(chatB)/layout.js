@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { Suspense, cache } from "react";
 import { getPublishedWebsitePageApi } from "@/api/businessWebsite/websitePage/websitePageApi";
 import ChatWidgetLayout from "@/components/website/widget/chatWidget/chatWidgetLayout";
 
@@ -28,7 +28,9 @@ export default async function RootLayout({ children }) {
     <>
       {children}
       <div className="text-black">
-        <ChatWidgetLayout widgetData={chatWidget} />
+        <Suspense fallback={null}>
+          <ChatWidgetLayout widgetData={chatWidget} />
+        </Suspense>
       </div>
     </>
   );
