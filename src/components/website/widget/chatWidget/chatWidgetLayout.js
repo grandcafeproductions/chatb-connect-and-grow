@@ -1,24 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import DefaultChatWidget from "./defaultChatWidgetUi/chatWidget";
-import ArtstudioV1ChatWidget from "../../templates/artStudioTemplate/widget/chatWidget/chatWidget";
-import ECommerceChatWidget from "../../templates/eCommerceCatalogsTemplate/widget/chatWidget/chatWidget";
-import ECommerceV2ChatWidget from "../../templates/eCommerceV2/widget/chatWidget/chatWidget";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+// import ECommerceV2ChatWidget from "../../templates/eCommerceV2/widget/chatWidget/chatWidget";
 
 const CHAT_WIDGET_COMPONENTS = {
-  "artstudio-v1": ArtstudioV1ChatWidget,
-  "e-commerce-catalogue": ECommerceChatWidget,
-  "e-commerce-v2": ECommerceV2ChatWidget,
-  "online-classroom": ECommerceChatWidget,
   // Add other templates as needed
 };
 
 const ChatWidgetLayout = ({
-  pageDetails,
-  viewMode = "desktop",
-  widgetData = {},
-  allowedAllActions = false,
+  widgetData = null,
+  allowedAllActions = true,
   baseUrl = "",
 }) => {
   const [defaultWidgetOpen, setDefaultWidgetOpen] = useState(false);
@@ -26,9 +18,18 @@ const ChatWidgetLayout = ({
   const chatOpen = searchParams.get("chat") || "";
   const router = useRouter();
   const pathname = usePathname();
+  // const ChatUI = ECommerceV2ChatWidget || DefaultChatWidget;
+  const ChatUI = DefaultChatWidget;
+  const [viewMode, setViewMode] = useState(null);
 
-  const slug = pageDetails?.templateId?.slug;
-  const ChatUI = CHAT_WIDGET_COMPONENTS[slug] || DefaultChatWidget;
+  useEffect(() => {
+    const handleResize = () => {
+      setViewMode(window.innerWidth <= 768 ? "mobile" : "desktop");
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const reopenWidget = () => {
     setDefaultWidgetOpen(true);
@@ -90,7 +91,7 @@ const ChatWidgetLayout = ({
   useEffect(() => {
     if (!allowedAllActions) return;
     if (!widgetData?.settings) {
-      router.push(`${baseUrl}/`);
+      // router.push(`${baseUrl}/`);
     }
   }, [widgetData, allowedAllActions, router, baseUrl]);
 

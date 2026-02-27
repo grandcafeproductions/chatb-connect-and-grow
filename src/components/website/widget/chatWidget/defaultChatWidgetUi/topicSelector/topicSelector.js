@@ -1,9 +1,13 @@
 import {
+  chatWidgetSideAddToCartApi,
   chatWidgetSideClearCartItemApi,
+  chatWidgetSideRemoveFromCartItemApi,
   createCatalogueOrderFromChatWidgetApi,
   getCatalogueProductsTotalAmountApi,
+  getChatWidgetSideCartApi,
   getChatWidgetSideTopicsCatalogueApi,
   getChatWidgetSideTopicsCatalogueItemsApi,
+  websiteCartSaveMergedCartApi,
   websiteChatWidgetVerifyPaymentAndCreateOrderApi,
   websiteChatWidInitPaymentWithCreateOrderSessionApi,
 } from "@/api/businessWebsite/chatWidget/chatWidgetApi";
@@ -15,8 +19,8 @@ import { IoCartOutline } from "react-icons/io5";
 import DeliveryAddressUI from "./deliveryAddressUi";
 import { useRouter, useSearchParams } from "next/navigation";
 import AlertModal from "@/components/ui/modal/alertModal";
+import useDebouncedCartUpdate from "@/hooks/chatWidget/cart/useDebouncedCartUpdate";
 import useDebouncedTotalAmount from "@/hooks/chatWidget/cart/useDebouncedTotalAmount";
-import { useCart } from "@/components/businessProfileTemplate/context/v1CartContext";
 
 const loadRazorpayScript = () => {
   return new Promise((resolve) => {
@@ -29,7 +33,7 @@ const loadRazorpayScript = () => {
 };
 
 const TopicSelector = ({
-  // customerAuthData,
+  customerAuthData,
   widgetData,
   onTopicSelect,
   simulateTyping,
@@ -39,30 +43,26 @@ const TopicSelector = ({
   defaultView = "topic",
   viewMode,
   paymentIntegrationData,
-  baseUrl = "",
 }) => {
-  const {
-    cart,
-    setCart,
-    addToCart,
-    customerAuthData,
-    removeFromCart,
-    updateCartItem,
-  } = useCart();
   const [view, setView] = useState(defaultView || "topic");
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [catalogues, setCatalogues] = useState([]);
   const [catalogueItems, setCatalogueItems] = useState([]);
+  const [cart, setCart] = useState([]);
   const [selectedVariant, setSelectedVariant] = useState({});
   const [selectedPackage, setSelectedPackage] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState(null);
+  const { debouncedUpdateCartItem, loading } = useDebouncedCartUpdate(
+    cart,
+    setCart,
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState("initial"); // 'initial', 'processing', 'redirecting', 'success', 'failed'
   const [error, setError] = useState(null);
 
   const { totalSummary, loading: totalSummaryLoading } =
-    useDebouncedTotalAmount(cart, deliveryAddress);
+    useDebouncedTotalAmount(cart, customerAuthData, deliveryAddress);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -71,6 +71,76 @@ const TopicSelector = ({
     message: "",
     severity: "success",
   });
+
+  const mergeCartsLogic = (guestCart, userCart) => {
+    const merged = [...userCart];
+
+    guestCart.forEach((guestItem) => {
+      const existingIndex = merged.findIndex(
+        (userItem) =>
+          userItem._id === guestItem._id &&
+          JSON.stringify(userItem.selectedVariant) ===
+            JSON.stringify(guestItem.selectedVariant) &&
+          JSON.stringify(userItem.selectedPackage) ===
+            JSON.stringify(guestItem.selectedPackage),
+      );
+
+      if (existingIndex >= 0) {
+        // Item exists, update quantity
+        merged[existingIndex].quantity += guestItem.quantity;
+      } else {
+        // New item, add to cart
+        merged.push(guestItem);
+      }
+    });
+
+    return merged;
+  };
+
+  const getChatWidgetCustomerCartData = async () => {
+    if (!customerAuthData?.customerId) return;
+    try {
+      const response = await getChatWidgetSideCartApi({
+        customerId: customerAuthData?.customerId,
+      });
+      if (response.message == "success") {
+        const guestCart = JSON.parse(localStorage.getItem("webCart") || "[]");
+        if (guestCart.length > 0) {
+          const userCart = response?.data || [];
+          // Merge carts
+          const mergedCart = mergeCartsLogic(guestCart, userCart);
+
+          // Save merged cart to database
+          const saveResponse = await websiteCartSaveMergedCartApi({
+            customerId: customerAuthData.customerId,
+            cart: mergedCart,
+          });
+
+          if (saveResponse?.message === "success") {
+            // Clear guest cart after successful merge
+            localStorage.removeItem("webCart");
+            setCart(saveResponse?.data || mergedCart || []);
+            localStorage.setItem(
+              "webCartTotalCount",
+              JSON.stringify(saveResponse?.data?.length || 0),
+            );
+          }
+        } else {
+          setCart(response?.data || []);
+          localStorage.setItem(
+            "webCartTotalCount",
+            JSON.stringify(response?.data?.length || 0),
+          );
+        }
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    getChatWidgetCustomerCartData();
+  }, [customerAuthData?.customerId]);
 
   // Filter items based on search term
   const filteredItems = catalogueItems.filter(
@@ -119,6 +189,7 @@ const TopicSelector = ({
       if (response.message == "success") {
         const items = response?.data || [];
         setCatalogueItems(items);
+        // setCart([]);
 
         // Initialize selected variants and packages
         const variantsInit = {};
@@ -268,9 +339,12 @@ const TopicSelector = ({
           if (item?.shipping) {
             if (item?.selectedVariant && item?.selectedVariant?.weight) {
               totalWeight += (item?.selectedVariant?.weight || 0) * qty;
-              totalLength += (item?.selectedVariant?.dimensions?.length || 0) * qty;
-              totalWidth += (item?.selectedVariant?.dimensions?.width || 0) * qty;
-              totalHeight += (item?.selectedVariant?.dimensions?.height || 0) * qty;
+              totalLength +=
+                (item?.selectedVariant?.dimensions?.length || 0) * qty;
+              totalWidth +=
+                (item?.selectedVariant?.dimensions?.width || 0) * qty;
+              totalHeight +=
+                (item?.selectedVariant?.dimensions?.height || 0) * qty;
             } else if (item?.shipping?.weight) {
               totalWeight += (item?.shipping?.weight || 0) * qty;
               totalLength += (item?.shipping?.dimensions?.length || 0) * qty;
@@ -379,7 +453,7 @@ const TopicSelector = ({
           ? [
               {
                 carrier: "",
-                ...totalSummary, // shippingDetails shippingMethod
+                ...totalSummary,
                 shippingCost: totalSummary?.shippingCost || 0,
                 weight: totalWeight,
                 dimensions: {
@@ -457,18 +531,21 @@ const TopicSelector = ({
           order.items.forEach((item) => {
             const qty = item.quantity || 1;
             if (item?.shipping) {
-            if (item?.selectedVariant && item?.selectedVariant?.weight) {
-              totalWeight += (item?.selectedVariant?.weight || 0) * qty;
-              totalLength += (item?.selectedVariant?.dimensions?.length || 0) * qty;
-              totalWidth += (item?.selectedVariant?.dimensions?.width || 0) * qty;
-              totalHeight += (item?.selectedVariant?.dimensions?.height || 0) * qty;
-            } else if (item?.shipping?.weight) {
-              totalWeight += (item?.shipping?.weight || 0) * qty;
-              totalLength += (item?.shipping?.dimensions?.length || 0) * qty;
-              totalWidth += (item?.shipping?.dimensions?.width || 0) * qty;
-              totalHeight += (item?.shipping?.dimensions?.height || 0) * qty;
+              if (item?.selectedVariant && item?.selectedVariant?.weight) {
+                totalWeight += (item?.selectedVariant?.weight || 0) * qty;
+                totalLength +=
+                  (item?.selectedVariant?.dimensions?.length || 0) * qty;
+                totalWidth +=
+                  (item?.selectedVariant?.dimensions?.width || 0) * qty;
+                totalHeight +=
+                  (item?.selectedVariant?.dimensions?.height || 0) * qty;
+              } else if (item?.shipping?.weight) {
+                totalWeight += (item?.shipping?.weight || 0) * qty;
+                totalLength += (item?.shipping?.dimensions?.length || 0) * qty;
+                totalWidth += (item?.shipping?.dimensions?.width || 0) * qty;
+                totalHeight += (item?.shipping?.dimensions?.height || 0) * qty;
+              }
             }
-          }
           });
         }
 
@@ -569,7 +646,7 @@ const TopicSelector = ({
             ? [
                 {
                   carrier: "",
-                  ...totalSummary, // shippingDetails shippingMethod
+                  ...totalSummary,
                   shippingCost: totalSummary?.shippingCost || 0,
                   weight: totalWeight,
                   dimensions: {
@@ -800,6 +877,8 @@ const TopicSelector = ({
         name: optionsData?.businessName || "",
         order_id: optionsData.order_id,
         handler: async function (response) {
+          console.log("Payment success:", response);
+
           try {
             // ✅ Verify payment and CREATE ORDER after successful payment
             const verifyResponse =
@@ -1050,6 +1129,7 @@ const TopicSelector = ({
         },
         modal: {
           ondismiss: function () {
+            console.log("Payment modal dismissed");
             setIsLoading(false);
           },
         },
@@ -1270,7 +1350,6 @@ const TopicSelector = ({
         open: true,
         message:
           error.response?.data?.error ||
-          error.response?.data?.message ||
           error.message ||
           "Error creating order.",
         severity: "error",
@@ -1458,6 +1537,74 @@ const TopicSelector = ({
     onClose();
   };
 
+  const addToCart = async (item) => {
+    const quantity = 1; // Always add 1 initially
+
+    let cartItem = {
+      ...item,
+      quantity,
+      selectedVariant: selectedVariant[item?._id],
+      selectedPackage: selectedPackage[item?._id],
+      itemType: selectedTopic?.catalogueType,
+    };
+
+    const values = {
+      item: cartItem,
+      customerId: customerAuthData?.customerId,
+    };
+    const response = await chatWidgetSideAddToCartApi(values);
+    if (response?.message == "success" && response?.data) {
+      setCart(response?.data || []);
+      localStorage.setItem(
+        "webCartTotalCount",
+        JSON.stringify(response?.data?.length || 0),
+      );
+      // Show confirmation message in chat widget
+      simulateTyping(() => {
+        addMessage(`${quantity} ${item?.name} added to cart`, "system");
+      });
+      return;
+    }
+  };
+
+  const removeFromCart = async (index) => {
+    if (!customerAuthData?.customerId) {
+      return;
+    }
+    try {
+      const values = {
+        index: index,
+        customerId: customerAuthData?.customerId,
+      };
+      const response = await chatWidgetSideRemoveFromCartItemApi(values);
+      if (response?.message == "success" && response?.data) {
+        setCart(response?.data || []);
+        localStorage.setItem(
+          "webCartTotalCount",
+          JSON.stringify(response?.data?.length || 0),
+        );
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const updateCartItem = async (index, field, value) => {
+    if (!customerAuthData?.customerId) {
+      return;
+    }
+    try {
+      debouncedUpdateCartItem(
+        index,
+        field,
+        value,
+        customerAuthData?.customerId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const renderPrice = (item) => {
     if (selectedTopic?.catalogueType === "product") {
       if (!item?.pricing?.priceVisible) {
@@ -1557,8 +1704,7 @@ const TopicSelector = ({
         } else if (view === "catalogue") {
           setView("topic");
         } else if (view === "cartSummary") {
-          onClose();
-          // setView("catalogue");
+          setView("catalogue");
         }
       }}
       className="flex items-center gap-1 text-sm text-[var(--primary-color)] hover:text-[var(--primary-color-dark)] px-2 py-1 rounded hover:bg-gray-100"
@@ -1612,14 +1758,6 @@ const TopicSelector = ({
 
     return null; // No issue found for this product
   };
-
-  const handleViewItemDetails = (item) => {
-    router.push(
-      `${baseUrl}/${item?.itemType === "product" ? "product" : "service"}/${
-        item?.slug
-      }`,
-    );
-  };
   const renderCartSummary = () => (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-2 h-full flex flex-col">
       <h3 className="text-lg font-semibold mb-4 flex justify-between items-center">
@@ -1640,7 +1778,6 @@ const TopicSelector = ({
               setSelectedAddress={setDeliveryAddress}
             />
           )}
-
           <div className="space-y-4 overflow-y-auto pr-2 flex-1">
             {cart.map((item, index) => (
               <div
@@ -1653,8 +1790,7 @@ const TopicSelector = ({
                       <img
                         src={item?.images[0]}
                         alt={item?.name}
-                        className="w-16 h-16 object-cover rounded cursor-pointer"
-                        onClick={() => handleViewItemDetails(item)}
+                        className="w-16 h-16 object-cover rounded"
                       />
                     ) : item?.video ? (
                       <video
@@ -1674,15 +1810,7 @@ const TopicSelector = ({
                       <p className="text-xs text-red-600">
                         {productItemIsNotAvailableForDelivery(item?._id)}
                       </p>
-                      {item?.warningMessage && (
-                        <p className="text-xs text-red-600 mt-1">
-                          {item.warningMessage}
-                        </p>
-                      )}
-                      <h4
-                        onClick={() => handleViewItemDetails(item)}
-                        className="text-sm font-medium line-clamp-2 cursor-pointer"
-                      >
+                      <h4 className="text-sm font-medium line-clamp-2">
                         {item?.name}
                       </h4>
                       {item?.itemType === "product" &&
@@ -1707,7 +1835,8 @@ const TopicSelector = ({
                                   "selectedVariant",
                                   variant,
                                 );
-                                updateCartItem(index, "quantity", 1);
+
+                                // updateCartItem(index, "quantity", 1);
                               }}
                               className="text-xs p-1.5 border rounded bg-white w-full"
                             >
@@ -1778,8 +1907,6 @@ const TopicSelector = ({
                         )}
                     </div>
                   </div>
-
-                  {/* Price & Quantity controls */}
                   <div className="flex flex-col items-end">
                     {(() => {
                       let originalUnit = 0;
@@ -1841,7 +1968,6 @@ const TopicSelector = ({
                       );
                     })()}
 
-                    {/* Quantity controls */}
                     {item?.itemType === "product" && (
                       <div className="flex items-center mt-3">
                         <button
@@ -1878,7 +2004,7 @@ const TopicSelector = ({
                             if (isNaN(value)) value = 1;
                             if (value < 1) value = 1;
                             if (value > maxQty) value = maxQty;
-                            updateCartItem(index, "quantity", value);
+                            // updateCartItem(index, "quantity", value);
                           }}
                           className="w-10 h-6 text-center border-t border-b text-sm"
                         />
@@ -1904,8 +2030,6 @@ const TopicSelector = ({
                     )}
                   </div>
                 </div>
-
-                {/* Remove button */}
                 <div className="flex justify-end mt-2">
                   <button
                     onClick={() => removeFromCart(index)}
@@ -1971,10 +2095,9 @@ const TopicSelector = ({
                 (isDeliveryAddressRequired && !deliveryAddress)
               }
               type="button"
-              className="w-full bg-[var(--primary-color)] text-white py-2.5 px-4 rounded-md transition-all duration-200 font-medium
-    hover:bg-[color-mix(in_oklab,var(--primary-color)_85%,black)] hover:shadow-md
-    active:bg-[color-mix(in_oklab,var(--primary-color)_70%,black)] active:scale-[0.995]
-    disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[var(--primary-color)] disabled:shadow-none disabled:transform-none"
+              className="w-full bg-[var(--primary-color)] text-white py-2.5 rounded-md transition-colors font-medium
+             hover:bg-[color-mix(in oklab, var(--primary-color) 85%, black)]
+             disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[var(--primary-color)]"
             >
               {isLoading ? (
                 <div className="flex items-center justify-center">
@@ -2389,9 +2512,9 @@ const TopicSelector = ({
       // Navigate
       router.push(newUrl);
     } else if (viewMode == "mobile") {
-      router.push(`${baseUrl}/chat?source=send_enquiry_request`);
+      router.push(`/chat?source=send_enquiry_request`);
     } else {
-      router.push(`${baseUrl}/chat?source=send_enquiry_request`);
+      router.push(`/chat?source=send_enquiry_request`);
     }
   };
 

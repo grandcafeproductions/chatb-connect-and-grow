@@ -74,6 +74,7 @@ const OnlinePaymentModal = ({
         name: optionsData?.businessName || "",
         order_id: optionsData.order_id,
         handler: async function (response) {
+          console.log("Payment success:", response);
 
           try {
             // ✅ Verify payment with your backend

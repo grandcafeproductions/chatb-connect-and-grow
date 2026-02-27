@@ -49,12 +49,12 @@ const integrationMenuItems = [
 const Header = () => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b border-border/30">
-      <div className="container mx-auto px-6 py-4 flex items-center">
+      <div className="container mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center">
         <a href="/" className="flex items-center gap-2" aria-label="Go to home page">
-          <img src={chatbLogo.src} alt="ChatB" className="h-8 md:h-10" />
+          <img src={chatbLogo.src} alt="ChatB" className="h-7 md:h-10" />
         </a>
 
-        <div className="ml-auto flex items-center gap-4 md:gap-8">
+        <div className="ml-auto flex items-center gap-2 md:gap-8">
           <nav className="hidden md:flex items-center gap-8">
             <div className="relative group">
               <span className="cursor-default text-muted-foreground hover:text-primary transition-colors select-none">
@@ -133,12 +133,12 @@ const Header = () => {
             
           </nav>
 
-<div className="flex items-center gap-4">
+<div className="flex items-center gap-2 sm:gap-3 md:gap-4">
   <a
     href="https://dashboard.chatb.app/"
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
+    className="hidden sm:inline-flex items-center justify-center rounded-md px-3 md:px-4 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
   >
     Login
   </a>
@@ -147,7 +147,7 @@ const Header = () => {
     href="https://dashboard.chatb.app/"
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium pulse-glow"
+    className="inline-flex items-center justify-center rounded-md px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium pulse-glow whitespace-nowrap"
   >
     Get Started
   </a>

@@ -45,7 +45,7 @@ const DirectBuySummary = ({
   const [error, setError] = useState(null);
 
   const { totalSummary, loading: totalSummaryLoading } =
-    useDebouncedTotalAmount(cart, deliveryAddress);
+    useDebouncedTotalAmount(cart, customerAuthData, deliveryAddress);
 
   useEffect(() => {
     // Prefer sessionStorage over localStorage
@@ -204,6 +204,7 @@ const DirectBuySummary = ({
   };
 
   const handleSubmitOrder = async () => {
+    console.log(cart[0], "cart[0]");
     const groupedOrders = groupCartItems(cart);
     let orderResponses = [];
 
@@ -224,7 +225,6 @@ const DirectBuySummary = ({
       if (order?.shippingAvailable) {
         order.items.forEach((item) => {
           const qty = item.quantity || 1;
-
           if (item?.shipping) {
             if (item?.selectedVariant && item?.selectedVariant?.weight) {
               totalWeight += (item?.selectedVariant?.weight || 0) * qty;
@@ -340,7 +340,7 @@ const DirectBuySummary = ({
           ? [
               {
                 carrier: "",
-                ...totalSummary, // shippingDetails shippingMethod
+                ...totalSummary,
                 shippingCost: totalSummary?.shippingCost || 0,
                 weight: totalWeight,
                 dimensions: {
@@ -534,7 +534,7 @@ const DirectBuySummary = ({
             ? [
                 {
                   carrier: "",
-                  ...totalSummary, // shippingDetails shippingMethod
+                  ...totalSummary,
                   shippingCost: totalSummary?.shippingCost || 0,
                   weight: totalWeight,
                   dimensions: {
@@ -763,6 +763,8 @@ const DirectBuySummary = ({
         name: optionsData?.businessName || "",
         order_id: optionsData.order_id,
         handler: async function (response) {
+          console.log("Payment success:", response);
+
           try {
             // ✅ Verify payment and CREATE ORDER after successful payment
             const verifyResponse =
@@ -997,6 +999,7 @@ const DirectBuySummary = ({
         },
         modal: {
           ondismiss: function () {
+            console.log("Payment modal dismissed");
             setIsLoading(false);
           },
         },
@@ -1015,6 +1018,7 @@ const DirectBuySummary = ({
     const orderItems = cart;
     if (paymentIntegrationData && paymentIntegrationData?.type === "online") {
       handleOnlinePaymentOrderClick();
+      setLoading(false);
       return;
     }
     try {
@@ -1218,7 +1222,6 @@ const DirectBuySummary = ({
         open: true,
         message:
           error.response?.data?.error ||
-          error.response?.data?.message ||
           error.message ||
           "Error creating order.",
         severity: "error",
@@ -1591,8 +1594,9 @@ const DirectBuySummary = ({
               type="button"
               className="w-full bg-[var(--primary-color)] text-white py-2.5 rounded-md transition-colors font-medium
              hover:bg-[color-mix(in oklab, var(--primary-color) 85%, black)]
-             disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[var(--primary-color)] flex justify-center items-center"
+             disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[var(--primary-color)]"
             >
+              {/* Place Order */}
               {loading || isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />{" "}

@@ -73,7 +73,9 @@ export default function RootLayout({ children }) {
         className={`${inter.className}`}
         // className={`${inter.className} ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <SnackbarProvider>{children}</SnackbarProvider>
+        <SnackbarProvider>
+          {children}
+        </SnackbarProvider>
         <SocketNotificationSound />
 
         {/* Lucky Orange */}
