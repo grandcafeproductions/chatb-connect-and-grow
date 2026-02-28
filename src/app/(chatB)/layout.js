@@ -7,6 +7,7 @@ const getHomePageData = cache(async () => {
     const response = await getPublishedWebsitePageApi({
       customRoute: "/",
       callingPage: "home",
+      subdomain: "https://www.chatb.app",
     });
 
     if (response.message === "success" && response.websitePage) {
