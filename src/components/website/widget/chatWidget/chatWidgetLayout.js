@@ -13,7 +13,6 @@ const ChatWidgetLayout = ({
   allowedAllActions = true,
   baseUrl = "",
 }) => {
-  console.log(widgetData?._id, "widgetData");
   const [defaultWidgetOpen, setDefaultWidgetOpen] = useState(false);
   const searchParams = useSearchParams();
   const chatOpen = searchParams.get("chat") || "";
@@ -56,15 +55,15 @@ const ChatWidgetLayout = ({
   }, [chatOpen, allowedAllActions]);
 
   // Initialize widget open state
-  useEffect(() => {
-    if (!allowedAllActions) return;
+  // useEffect(() => {
+  //   if (!allowedAllActions) return;
 
-    const hasWidgetBeenOpened = localStorage.getItem("chatWidgetOpened");
-    if (!hasWidgetBeenOpened) {
-      setDefaultWidgetOpen(true);
-      localStorage.setItem("chatWidgetOpened", "true");
-    }
-  }, [allowedAllActions]);
+  //   const hasWidgetBeenOpened = localStorage.getItem("chatWidgetOpened");
+  //   if (!hasWidgetBeenOpened) {
+  //     setDefaultWidgetOpen(true);
+  //     localStorage.setItem("chatWidgetOpened", "true");
+  //   }
+  // }, [allowedAllActions]);
 
   // Handle desktop view mode routing
   useEffect(() => {
