@@ -10,6 +10,7 @@ import {
   websiteChatWidgetSendPhoneNumberOtpApi,
   websiteChatWidgetVerifyPhoneNumberOtpApi,
 } from "@/api/businessWebsite/chatWidget/chatWidgetApi";
+import { encryptData } from "@/utils/cryptoJS/cryptoJs";
 import { setCustomerToken } from "@/utils/tokenKey";
 
 export default function PartnerPage() {
@@ -120,6 +121,26 @@ export default function PartnerPage() {
     });
   }
 
+  function storeVerifiedSession(values: {
+    customerId: string;
+    phoneNumber: string;
+    countryCode: string;
+    hostname: string;
+    expiration: number;
+    [key: string]: any;
+  }) {
+    const { expiration } = values;
+    const sessionData = {
+      ...values,
+      expiresAt: new Date(Date.now() + expiration).toISOString(),
+    };
+    const encryptedData = encryptData(sessionData);
+    localStorage.setItem("chatSession", JSON.stringify(encryptedData));
+    document.cookie = `chatSession=${JSON.stringify(
+      encryptedData
+    )}; Secure; SameSite=Strict; max-age=${expiration / 1000}`;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorText("");
@@ -180,6 +201,14 @@ export default function PartnerPage() {
       }
 
       setCustomerToken(verifyResponse.token);
+      storeVerifiedSession({
+        customerId: verifyResponse.customerId,
+        phoneNumber: pendingPhone.phoneNumber,
+        countryCode: pendingPhone.countryCode,
+        hostname: window.location.hostname,
+        expiration: 240 * 60 * 60 * 1000,
+        ...(verifyResponse?.customerData || {}),
+      });
 
       const messageContent = buildPartnerLeadMessageHtml(form, pendingFormType);
       const sendResponse = await websiteChatWidgetSendMessageApi({
