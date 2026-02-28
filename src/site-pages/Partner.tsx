@@ -5,13 +5,14 @@ import Head from "next/head";
 import Header from "@/components/landing/Header";
 import Footer from "@/components/landing/Footer";
 import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-
-const CHAT_WIDGET_PARTNER_LEAD_KEY = "chatWidgetPartnerLead";
+import {
+  websiteChatWidgetSendMessageApi,
+  websiteChatWidgetSendPhoneNumberOtpApi,
+  websiteChatWidgetVerifyPhoneNumberOtpApi,
+} from "@/api/businessWebsite/chatWidget/chatWidgetApi";
+import { setCustomerToken } from "@/utils/tokenKey";
 
 export default function PartnerPage() {
-  const router = useRouter();
-  const pathname = usePathname();
   const [showForm, setShowForm] = useState<null | "partner" | "demo">(null);
   const [form, setForm] = useState({
     name: "",
@@ -24,33 +25,209 @@ export default function PartnerPage() {
     referral: "",
     datetime: "",
   });
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [pendingFormType, setPendingFormType] = useState<null | "partner" | "demo">(null);
+  const [pendingPhone, setPendingPhone] = useState({ countryCode: "+91", phoneNumber: "" });
+  const [loading, setLoading] = useState(false);
+  const [errorText, setErrorText] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-
-    const payload = {
-      formType: showForm || "partner",
-      submittedAt: new Date().toISOString(),
-      ...form,
-    };
-
-    if (typeof window !== "undefined") {
-      localStorage.setItem(CHAT_WIDGET_PARTNER_LEAD_KEY, JSON.stringify(payload));
+  function parsePhoneInput(rawPhone: string) {
+    const trimmed = rawPhone.trim();
+    if (!trimmed) {
+      return { countryCode: "+91", phoneNumber: "" };
     }
 
-    setSubmitted(true);
+    if (trimmed.startsWith("+")) {
+      const parts = trimmed.split(/\s+/).filter(Boolean);
+      if (parts.length > 1) {
+        return {
+          countryCode: parts[0],
+          phoneNumber: parts.slice(1).join(" ").replace(/\D/g, ""),
+        };
+      }
+    }
 
-    setTimeout(() => {
-      setShowForm(null);
-      setSubmitted(false);
-      setForm({ name: "", company: "", role: "", phone: "", email: "", website: "", instagram: "", referral: "", datetime: "" });
-      router.push(`${pathname}?chat=open&source=partner_form_submit`);
-    }, 900);
+    return {
+      countryCode: "+91",
+      phoneNumber: trimmed.replace(/\D/g, ""),
+    };
+  }
+
+  function buildPartnerLeadMessageHtml(values: typeof form, formType: "partner" | "demo") {
+    const escapeHtml = (value: string) =>
+      value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    const rows = [
+      ["Type", formType === "demo" ? "Partner Demo" : "Partner Enquiry"],
+      ["Name", values.name],
+      ["Company", values.company],
+      ["Role", values.role],
+      ["Phone", values.phone],
+      ["Email", values.email],
+      ["Website", values.website],
+      ["Instagram", values.instagram],
+      ["Referral", values.referral],
+      ["Preferred Date & Time", values.datetime],
+    ]
+      .filter(([, value]) => Boolean(value))
+      .map(
+        ([label, value]) => `
+          <div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #e5e7eb;padding:6px 0;">
+            <span style="color:#6b7280;flex-shrink:0;">${escapeHtml(String(label))}</span>
+            <span style="text-align:right;overflow-wrap:anywhere;word-break:break-word;max-width:65%;">${escapeHtml(String(value))}</span>
+          </div>
+        `
+      )
+      .join("");
+
+    return `
+      <div style="display:flex;flex-direction:column;gap:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;font-size:13px;max-width:360px;">
+        <h3 style="margin:0;font-weight:600;">Partner Lead Request</h3>
+        <div style="display:flex;flex-direction:column;">${rows}</div>
+      </div>
+    `;
+  }
+
+  function resetModalState() {
+    setOtpCode("");
+    setOtpSent(false);
+    setPendingFormType(null);
+    setPendingPhone({ countryCode: "+91", phoneNumber: "" });
+    setLoading(false);
+    setErrorText("");
+    setSubmitted(false);
+    setForm({
+      name: "",
+      company: "",
+      role: "",
+      phone: "",
+      email: "",
+      website: "",
+      instagram: "",
+      referral: "",
+      datetime: "",
+    });
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorText("");
+    setLoading(true);
+
+    try {
+      const formType = showForm || "partner";
+      const phoneData = parsePhoneInput(form.phone);
+      if (!phoneData.phoneNumber) {
+        setErrorText("Please enter a valid phone number.");
+        return;
+      }
+
+      const response = await websiteChatWidgetSendPhoneNumberOtpApi({
+        phoneNumber: phoneData.phoneNumber,
+        countryCode: phoneData.countryCode,
+        subdomain: window.location.hostname,
+      });
+
+      if (response?.message !== "success") {
+        setErrorText(response?.message || "Failed to send OTP. Please try again.");
+        return;
+      }
+
+      setPendingFormType(formType);
+      setPendingPhone(phoneData);
+      setOtpSent(true);
+    } catch (error) {
+      console.error(error);
+      setErrorText("Failed to send OTP. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyOtp() {
+    if (!otpCode.trim()) return;
+    if (!pendingFormType) return;
+
+    setErrorText("");
+    setLoading(true);
+
+    try {
+      const verifyResponse = await websiteChatWidgetVerifyPhoneNumberOtpApi({
+        phoneNumber: pendingPhone.phoneNumber,
+        countryCode: pendingPhone.countryCode,
+        otp: otpCode.trim(),
+        subdomain: window.location.hostname,
+      });
+
+      if (
+        verifyResponse?.message !== "success" ||
+        !verifyResponse?.customerId ||
+        !verifyResponse?.token
+      ) {
+        setErrorText("Invalid OTP. Please try again.");
+        return;
+      }
+
+      setCustomerToken(verifyResponse.token);
+
+      const messageContent = buildPartnerLeadMessageHtml(form, pendingFormType);
+      const sendResponse = await websiteChatWidgetSendMessageApi({
+        senderId: verifyResponse.customerId,
+        customerId: verifyResponse.customerId,
+        message: messageContent,
+        type: "component",
+        caption: "",
+        contentType: "",
+      });
+
+      if (sendResponse?.message !== "success") {
+        setErrorText(sendResponse?.message || "OTP verified, but failed to submit request.");
+        return;
+      }
+
+      setSubmitted(true);
+      setTimeout(() => {
+        setShowForm(null);
+        resetModalState();
+      }, 1800);
+    } catch (error) {
+      console.error(error);
+      setErrorText("OTP verification failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResendOtp() {
+    if (!pendingPhone.phoneNumber) return;
+    setErrorText("");
+    setLoading(true);
+    try {
+      const response = await websiteChatWidgetSendPhoneNumberOtpApi({
+        phoneNumber: pendingPhone.phoneNumber,
+        countryCode: pendingPhone.countryCode,
+        subdomain: window.location.hostname,
+      });
+      if (response?.message !== "success") {
+        setErrorText(response?.message || "Failed to resend OTP.");
+      }
+    } catch (error) {
+      console.error(error);
+      setErrorText("Failed to resend OTP.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -80,61 +257,102 @@ export default function PartnerPage() {
                 type="button"
                 aria-label="Close"
                 className="absolute top-3 right-4 text-2xl text-muted-foreground hover:text-primary transition-colors z-10"
-                onClick={() => setShowForm(null)}
+                onClick={() => {
+                  setShowForm(null);
+                  resetModalState();
+                }}
               >
                 &times;
               </button>
               {!submitted ? (
-                <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
-                  <h3 className="text-xl md:text-2xl font-bold mb-2 text-primary">
-                    {showForm === "partner" ? "Become a Partner" : "Book a Partner Demo"}
-                  </h3>
-                  <input name="name" value={form.name} onChange={handleChange} required placeholder="Name" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
-                  <input name="company" value={form.company} onChange={handleChange} required placeholder="Company Name" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
-                  <select
-                    name="role"
-                    value={form.role}
-                    onChange={handleChange}
-                    required
-                    className="w-full border rounded-lg px-4 py-2 text-black dark:text-white"
-                  >
-                    <option value="" disabled className="text-gray-400">Select Role</option>
-                    <option>Owner</option>
-                    <option>Director</option>
-                    <option>Manager</option>
-                    <option>Consultant</option>
-                    <option>Developer</option>
-                    <option>Other</option>
-                  </select>
-                  <input name="phone" value={form.phone} onChange={handleChange} required placeholder="Phone Number" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
-                  <input name="email" value={form.email} onChange={handleChange} required placeholder="Email" type="email" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
-                  {showForm === "demo" && (
-                    <input name="datetime" value={form.datetime} onChange={handleChange} required placeholder="Preferred Date & Time" type="datetime-local" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                <>
+                  {!otpSent ? (
+                    <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
+                      <h3 className="text-xl md:text-2xl font-bold mb-2 text-primary">
+                        {showForm === "partner" ? "Become a Partner" : "Book a Partner Demo"}
+                      </h3>
+                      <input name="name" value={form.name} onChange={handleChange} required placeholder="Name" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                      <input name="company" value={form.company} onChange={handleChange} required placeholder="Company Name" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                      <select
+                        name="role"
+                        value={form.role}
+                        onChange={handleChange}
+                        required
+                        className="w-full border rounded-lg px-4 py-2 text-black dark:text-white"
+                      >
+                        <option value="" disabled className="text-gray-400">Select Role</option>
+                        <option>Owner</option>
+                        <option>Director</option>
+                        <option>Manager</option>
+                        <option>Consultant</option>
+                        <option>Developer</option>
+                        <option>Other</option>
+                      </select>
+                      <input name="phone" value={form.phone} onChange={handleChange} required placeholder="Phone Number" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                      <input name="email" value={form.email} onChange={handleChange} required placeholder="Email" type="email" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                      {showForm === "demo" && (
+                        <input name="datetime" value={form.datetime} onChange={handleChange} required placeholder="Preferred Date & Time" type="datetime-local" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                      )}
+                      <input name="website" value={form.website} onChange={handleChange} placeholder="Company Website" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                      <input name="instagram" value={form.instagram} onChange={handleChange} placeholder="Instagram URL" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
+                      <select
+                        name="referral"
+                        value={form.referral}
+                        onChange={handleChange}
+                        required
+                        className="w-full border rounded-lg px-4 py-2 text-black dark:text-white"
+                      >
+                        <option value="" disabled className="text-gray-400">Who told you about Chatb?</option>
+                        <option>Friend/Colleague</option>
+                        <option>Social Media</option>
+                        <option>Existing Customer</option>
+                        <option>Event/Expo</option>
+                        <option>Online Search</option>
+                        <option>Other</option>
+                      </select>
+                      {errorText ? <p className="text-sm text-red-600">{errorText}</p> : null}
+                      <button type="submit" disabled={loading} className="w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-primary/90 transition-all disabled:opacity-60">
+                        {loading ? "Sending OTP..." : "Send OTP"}
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="space-y-4">
+                      <h3 className="text-xl md:text-2xl font-bold text-primary">Verify OTP</h3>
+                      <p className="text-sm text-muted-foreground">
+                        OTP sent to {pendingPhone.countryCode} {pendingPhone.phoneNumber}
+                      </p>
+                      <input
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        placeholder="Enter OTP"
+                        className="w-full border rounded-lg px-4 py-2 text-black dark:text-white"
+                        inputMode="numeric"
+                      />
+                      {errorText ? <p className="text-sm text-red-600">{errorText}</p> : null}
+                      <button
+                        type="button"
+                        disabled={!otpCode.trim() || loading}
+                        onClick={handleVerifyOtp}
+                        className="w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-primary/90 transition-all disabled:opacity-60"
+                      >
+                        {loading ? "Verifying..." : "Verify & Submit"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={handleResendOtp}
+                        className="w-full border border-primary text-primary py-2 rounded-lg font-semibold hover:bg-primary/10 transition-all disabled:opacity-60"
+                      >
+                        Resend OTP
+                      </button>
+                    </div>
                   )}
-                  <input name="website" value={form.website} onChange={handleChange} placeholder="Company Website" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
-                  <input name="instagram" value={form.instagram} onChange={handleChange} placeholder="Instagram URL" className="w-full border rounded-lg px-4 py-2 text-black dark:text-white" />
-                  <select
-                    name="referral"
-                    value={form.referral}
-                    onChange={handleChange}
-                    required
-                    className="w-full border rounded-lg px-4 py-2 text-black dark:text-white"
-                  >
-                    <option value="" disabled className="text-gray-400">Who told you about Chatb?</option>
-                    <option>Friend/Colleague</option>
-                    <option>Social Media</option>
-                    <option>Existing Customer</option>
-                    <option>Event/Expo</option>
-                    <option>Online Search</option>
-                    <option>Other</option>
-                  </select>
-                  <button type="submit" className="w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-primary/90 transition-all">Submit</button>
-                </form>
+                </>
               ) : (
                 <div className="flex flex-col items-center justify-center min-h-[200px]">
                   <span className="text-2xl text-green-600 mb-2">✓</span>
                   <div className="text-lg font-semibold mb-1">Submitted successfully!</div>
-                  <div className="text-muted-foreground text-sm">Our team will contact you soon.</div>
+                  <div className="text-muted-foreground text-sm">OTP verified and request sent.</div>
                 </div>
               )}
             </div>
@@ -155,13 +373,19 @@ export default function PartnerPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start mb-4">
               <button
                 className="w-full sm:w-auto bg-primary text-white px-6 sm:px-8 py-3 rounded-xl font-semibold text-base md:text-lg shadow-lg hover:bg-primary/90 transition-all"
-                onClick={() => setShowForm("partner")}
+                onClick={() => {
+                  resetModalState();
+                  setShowForm("partner");
+                }}
               >
                 Become a Partner
               </button>
               <button
                 className="w-full sm:w-auto bg-card border border-primary text-primary px-6 sm:px-8 py-3 rounded-xl font-semibold text-base md:text-lg shadow-lg hover:bg-primary/10 transition-all"
-                onClick={() => setShowForm("demo")}
+                onClick={() => {
+                  resetModalState();
+                  setShowForm("demo");
+                }}
               >
                 Book a Partner Demo
               </button>
