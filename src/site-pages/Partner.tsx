@@ -138,7 +138,7 @@ export default function PartnerPage() {
     localStorage.setItem("chatSession", JSON.stringify(encryptedData));
     document.cookie = `chatSession=${JSON.stringify(
       encryptedData
-    )}; Secure; SameSite=Strict; max-age=${expiration / 1000}`;
+    )}; Secure; SameSite=Strict; path=/; max-age=${expiration / 1000}`;
   }
 
   async function handleSubmit(e: React.FormEvent) {
