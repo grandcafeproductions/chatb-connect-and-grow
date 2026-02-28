@@ -13,6 +13,7 @@ const ChatWidgetLayout = ({
   allowedAllActions = true,
   baseUrl = "",
 }) => {
+  console.log(widgetData?._id, "widgetData");
   const [defaultWidgetOpen, setDefaultWidgetOpen] = useState(false);
   const searchParams = useSearchParams();
   const chatOpen = searchParams.get("chat") || "";
