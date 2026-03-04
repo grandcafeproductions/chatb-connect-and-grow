@@ -1585,12 +1585,6 @@ const NewChatTab = ({
     }
   };
 
-  // useEffect(() => {
-  //   if (scrollAreaRef.current) {
-  //     scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
-  //   }
-  // }, [allMessages]);
-
   useEffect(() => {
     if (!socketRef.current) {
       socketRef.current = socket;
