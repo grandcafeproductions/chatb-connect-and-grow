@@ -197,17 +197,9 @@ export default function TemplateGallery({
                     template?._id || template?.id || String(idx);
                   const title = template?.name || "Untitled template";
                   const imageUrl = template?.previewImage || "";
-                  const category = template?.category || "";
-                  const description = (template?.description || "").trim();
-                  const tags = Array.isArray(template?.tags)
-                    ? template.tags
-                    : [];
 
                   return (
-                    <div
-                      key={templateId}
-                      className="group glass-card overflow-hidden"
-                    >
+                    <div key={templateId} className="group overflow-hidden">
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-card/40">
                         {imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -250,7 +242,12 @@ export default function TemplateGallery({
                           </button>
                           <button
                             type="button"
-                            onClick={()=>window.open("https://dashboard.chatb.app/website", "_blank")}
+                            onClick={() =>
+                              window.open(
+                                "https://dashboard.chatb.app/website",
+                                "_blank",
+                              )
+                            }
                             className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground opacity-60"
                             title="Hook this up to setup_website_template when ready"
                           >
