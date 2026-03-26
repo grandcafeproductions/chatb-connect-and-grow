@@ -53,11 +53,11 @@ const normalizeTemplatesResponse = (response: unknown) => {
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: SearchParams | Promise<SearchParams>;
+  searchParams?: Promise<SearchParams>;
 }) {
   const sp = (await searchParams) || ({} as SearchParams);
   const page = toPositiveInt(sp.page, 1);
-  const limit = toPositiveInt(sp.limit, 24);
+  const limit = toPositiveInt(sp.limit, 12);
   const categoryRaw = Array.isArray(sp.category) ? sp.category[0] : sp.category;
   const category = (categoryRaw || "").toString().trim().toLowerCase();
   const search = Array.isArray(sp.search) ? sp.search[0] : sp.search;

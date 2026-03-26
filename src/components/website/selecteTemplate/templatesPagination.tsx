@@ -37,7 +37,7 @@ export default function TemplatesPagination({
   const searchParams = useSearchParams();
 
   const onPageChange = (page: number) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(searchParams?.toString() || "");
     params.set("page", String(page));
     if (limit) params.set("limit", String(limit));
     router.push(`${pathname}?${params.toString()}`);

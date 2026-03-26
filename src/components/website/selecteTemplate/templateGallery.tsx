@@ -41,17 +41,15 @@ export default function TemplateGallery({
   totalItems?: number;
   limit?: number;
 }) {
-
-  console.log("templates", templates?.length);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const activeCategory = (searchParams.get("category") || "all")
+  const activeCategory = (searchParams?.get("category") || "all")
     .toString()
     .toLowerCase();
-  const activeSearch = (searchParams.get("search") || "").toString();
-  const activeTag = (searchParams.get("tag") || "").toString();
+  const activeSearch = (searchParams?.get("search") || "").toString();
+  const activeTag = (searchParams?.get("tag") || "").toString();
 
   const [searchDraft, setSearchDraft] = useState(activeSearch);
 
@@ -60,7 +58,7 @@ export default function TemplateGallery({
   }, [activeSearch]);
 
   const setParams = (next: Record<string, string | null | undefined>) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(searchParams?.toString() || "");
     Object.entries(next).forEach(([key, value]) => {
       if (value === null || value === undefined || value === "") {
         params.delete(key);
@@ -72,7 +70,7 @@ export default function TemplateGallery({
   };
 
   const clearFilters = () => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(searchParams?.toString() || "");
     ["category", "search", "tag", "page"].forEach((k) => params.delete(k));
     router.push(`${pathname}?${params.toString()}`);
   };
@@ -232,11 +230,11 @@ export default function TemplateGallery({
                             <div className="truncate text-base font-semibold text-white">
                               {title}
                             </div>
-                            {category ? (
+                            {/* {category ? (
                               <div className="mt-0.5 text-xs text-white/75">
                                 {category}
                               </div>
-                            ) : null}
+                            ) : null} */}
                           </div>
                           <button
                             type="button"
@@ -252,8 +250,8 @@ export default function TemplateGallery({
                           </button>
                           <button
                             type="button"
+                            onClick={()=>window.open("https://dashboard.chatb.app/website", "_blank")}
                             className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground opacity-60"
-                            disabled
                             title="Hook this up to setup_website_template when ready"
                           >
                             Use template
