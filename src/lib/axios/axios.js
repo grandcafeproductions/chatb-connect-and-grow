@@ -60,6 +60,16 @@ import { refreshAccessTokenApi } from "@/api/auth/auth";
 import { snackbarBus } from "@/utils/snackbarBus";
 
 const baseBackendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "";
+
+export const publicAxios = axios.create({
+  baseURL: baseBackendUrl,
+  withCredentials: false,
+  headers: {
+    "Content-Type": "application/json",
+    timeout: 1000,
+  },
+});
+
 const userAxios = axios.create({
   baseURL: baseBackendUrl,
   withCredentials: true,
@@ -102,6 +112,7 @@ userAxios.interceptors.response.use(
     const responseError = error.response;
     const reqUrl = (originalRequest?.url || "").toString();
     const errorData = responseError?.data;
+    const isBrowser = typeof window !== "undefined";
 
     if (responseError?.status === 403 && errorData.code === "INSUFFICIENT_PERMISSION") {
       // Check if we should show modal or snackbar
@@ -127,6 +138,11 @@ userAxios.interceptors.response.use(
       return Promise.reject(error);
     }
     else if (responseError?.status === 401) {
+      // Avoid referencing browser-only APIs during SSR.
+      if (!isBrowser) {
+        return Promise.reject(error);
+      }
+
       const code = responseError?.data?.code;
       if (
         code === "NO_TOKEN" ||

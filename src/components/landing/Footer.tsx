@@ -1,5 +1,6 @@
-import chatbLogo from "@/assets/chatb-logo-v2.png";
 import Link from "next/link";
+
+const CHATB_LOGO_SRC = "/assets/chatb-logo-v2.png";
 
 const Footer = () => {
   return (
@@ -7,7 +8,7 @@ const Footer = () => {
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-y-10 gap-x-6 md:gap-y-14 md:gap-x-8 mb-12">
           <div className="min-w-0 overflow-hidden">
-            <img src={chatbLogo.src} alt="ChatB" className="h-8 mb-4" />
+            <img src={CHATB_LOGO_SRC} alt="ChatB" className="h-8 mb-4" />
             <p className="text-muted-foreground text-sm whitespace-pre-line break-words">
               Chatb is an all-in-one business platform for WhatsApp & Instagram automation, CRM, order and POS management, website builder, proposals, and digital marketing—built to help small businesses grow faster from mobile.
             </p>

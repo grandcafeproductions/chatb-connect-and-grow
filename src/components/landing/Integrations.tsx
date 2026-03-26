@@ -1,5 +1,6 @@
 import { MessageCircle, Instagram, Globe, Store, Smartphone, Mail } from "lucide-react";
-import chatbIcon from "@/assets/chatb-icon-v2.png";
+
+const CHATB_ICON_SRC = "/assets/chatb-icon-v2.png";
 
 const channels = [
   { icon: MessageCircle, name: "WhatsApp", color: "bg-green-500/20 text-green-400", borderColor: "border-green-500/50" },
@@ -93,7 +94,7 @@ const Integrations = () => {
                 <div className="relative w-28 h-28 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-primary/40 to-primary/20 border-2 border-primary/50 flex items-center justify-center pulse-glow">
                   {/* Inner hub */}
                   <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg shadow-primary/30">
-                    <img src={chatbIcon.src} alt="ChatB" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+                    <img src={CHATB_ICON_SRC} alt="ChatB" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
                   </div>
                 </div>
               </div>

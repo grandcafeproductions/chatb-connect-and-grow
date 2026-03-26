@@ -1,10 +1,14 @@
-import userAxios from "@/lib/axios/axios";
+import userAxios, { publicAxios } from "@/lib/axios/axios";
 
-export const getWebsiteTemplatesApi = async () => {
-  const response = await userAxios.get(
-    `/business_website/template/get_website_templates`
+export const getWebsiteTemplatesApi = async (params = {}, options = {}) => {
+  const { public: isPublic = false } = options || {};
+  const axiosInstance = isPublic ? publicAxios : userAxios;
+
+  const response = await axiosInstance.get(
+    `/business_website/template/get_website_templates`,
+    { params }
   );
-  return response.data; // pages count
+  return response.data;
 };
 
 export const getWebsiteSpecificTemplateApi = async (params) => {
