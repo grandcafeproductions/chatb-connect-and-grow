@@ -50,7 +50,7 @@ const SendEnquiryRequestSummary = ({
               return { data, withPrice };
             } else {
               console.warn(
-                `Data found for key "${key}" is invalid. Required fields missing.`
+                `Data found for key "${key}" is invalid. Required fields missing.`,
               );
               // Continue to the next key in the priority list
               continue;
@@ -115,28 +115,11 @@ const SendEnquiryRequestSummary = ({
   const sendEnquiryRequest = async (orderItems = []) => {
     if (!orderItems?.length) return;
 
-    let messageContent = "";
+    let messageContent = {};
 
     if (isWithPrice) {
-      // Enhanced UI with pricing and quantity details
-      messageContent = `
-        <div class="flex flex-col gap-3 
-          bg-blue-50 dark:bg-blue-900/20
-          border border-blue-200 dark:border-blue-700
-          rounded-lg p-4 text-sm 
-          text-gray-700 dark:text-gray-200 max-w-sm">
-          <div class="flex items-center justify-between border-b border-blue-200 dark:border-blue-600 pb-2">
-            <h3 class="font-semibold text-blue-700 dark:text-blue-300">
-              Enquiry Request
-            </h3>
-            <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
-              Pending
-            </span>
-          </div>
-      `;
-
-      // Add each cart item to the message
-      orderItems.forEach((item, index) => {
+      // Enhanced object with pricing and quantity details
+      const items = orderItems.map((item, index) => {
         let originalUnit = 0;
         let discountUnit = 0;
         let finalUnit = 0;
@@ -180,153 +163,115 @@ const SendEnquiryRequestSummary = ({
         const discountTotal = discountUnit * qty;
         const finalTotal = finalUnit * qty;
 
-        // Handle different media types (video, image, or placeholder)
-        let mediaContent = "";
-        if (item?.images?.[0]) {
-          mediaContent = `<img src="${item?.images[0]}" alt="${item?.name}" class="w-10 h-10 object-cover rounded" />`;
-        } else if (item?.video) {
-          mediaContent = `
-          <video 
-            src="${item?.video}" 
-            class="w-10 h-10 object-cover rounded" 
-            controls 
-            muted 
-            style="object-fit: cover;"
-          ></video>
-        `;
-        } else {
-          mediaContent = `
-          <div class="w-10 h-10 bg-gray-200 dark:bg-gray-600 rounded flex items-center justify-center">
-            <span class="text-gray-500 dark:text-gray-400 text-xs">No Image</span>
-          </div>
-        `;
-        }
-
-        messageContent += `
-        <div class="flex items-start gap-3 ${index > 0 ? "pt-2" : ""}">
-          ${mediaContent}
-          <div class="flex-1">
-            <h4 class="font-medium">${item?.name}</h4>
-            ${
-              item?.itemType === "product" && item?.selectedVariant
-                ? `<p class="text-xs text-gray-500 dark:text-gray-400">Variant: ${item?.selectedVariant.name}</p>`
-                : ""
-            }
-            ${
-              item?.itemType === "service" && item?.selectedPackage
-                ? `<p class="text-xs text-gray-500 dark:text-gray-400">Package: ${item?.selectedPackage.name}</p>`
-                : ""
-            }
-            <div class="flex justify-between items-start mt-1">
-              <span class="text-xs text-gray-500 dark:text-gray-400">Qty: ${qty}</span>
-              <div class="flex flex-wrap gap-1 text-right">
-                ${
-                  discountTotal > 0
-                    ? `<div class="text-xs text-gray-500 dark:text-gray-400 line-through">${formatToINR(
-                        originalTotal.toFixed(2)
-                      )}</div>`
-                    : ""
+        return {
+          id: item?.id || index,
+          name: item?.name,
+          type: item?.itemType,
+          quantity: qty,
+          image: item?.images?.[0] || null,
+          video: item?.video || null,
+          variant:
+            item?.itemType === "product"
+              ? {
+                  name: item?.selectedVariant?.name || null,
+                  originalPrice: originalUnit,
+                  discountPrice: discountUnit,
+                  finalPrice: finalUnit,
                 }
-                <div class="text-xs font-medium">${formatToINR(
-                  finalTotal.toFixed(2)
-                )}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+              : null,
+          package:
+            item?.itemType === "service"
+              ? {
+                  name: item?.selectedPackage?.name || null,
+                  originalPrice: originalUnit,
+                  discountPrice: discountUnit,
+                  finalPrice: finalUnit,
+                  discountPercentage:
+                    item?.selectedPackage?.discountPercentage || 0,
+                }
+              : null,
+          pricing: {
+            unitPrice: {
+              original: originalUnit,
+              discount: discountUnit,
+              final: finalUnit,
+            },
+            totalPrice: {
+              original: originalTotal,
+              discount: discountTotal,
+              final: finalTotal,
+            },
+          },
+        };
       });
 
-      // Add enquiry message section
-      messageContent += `
-       <div class="border-t border-blue-200 dark:border-blue-600 pt-3 mt-2">
-         <div class="bg-white dark:bg-gray-700 rounded-md p-3 border border-gray-200 dark:border-gray-600">
-           <p class="text-xs text-gray-600 dark:text-gray-400 mb-2 font-medium">Buyer's Message:</p>
-           <p class="text-xs text-gray-700 dark:text-gray-300 leading-tight">
-             I'm interested in the above items with specified variants and quantities. Please provide detailed quotation including availability, delivery timeline, and any additional costs.
-           </p>
-         </div>
-         
-         <div class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
-           <p>Enquiry request sent for review and quotation</p>
-         </div>
-       </div>
-     </div>
-   `;
+      const totalPricing = items.reduce(
+        (acc, item) => ({
+          originalTotal: acc.originalTotal + item.pricing.totalPrice.original,
+          discountTotal: acc.discountTotal + item.pricing.totalPrice.discount,
+          finalTotal: acc.finalTotal + item.pricing.totalPrice.final,
+        }),
+        { originalTotal: 0, discountTotal: 0, finalTotal: 0 },
+      );
+
+      messageContent = {
+        title: "Enquiry Request",
+        items: items,
+        summary: {
+          totalItems: items.length,
+          totalQuantity: items.reduce((acc, item) => acc + item.quantity, 0),
+          pricing: totalPricing,
+        },
+        buyerMessage: {
+          text: "I'm interested in the above items with specified variants and quantities. Please provide detailed quotation including availability, delivery timeline, and any additional costs.",
+        },
+      };
     } else {
-      // Basic UI without pricing
+      // Basic object without pricing
       const item = orderItems[0];
-      messageContent = `
-        <div class="flex items-start gap-3 
-          bg-blue-50 dark:bg-blue-900/20
-          border border-blue-200 dark:border-blue-700
-          rounded-lg p-3 text-left 
-          text-gray-800 dark:text-gray-100 max-w-sm">
-          ${
-            item?.images?.[0]
-              ? `<img src="${item?.images?.[0]}" alt="${item?.name}" 
-            class="w-12 h-12 object-cover rounded-lg flex-shrink-0 border border-gray-200 dark:border-gray-600" />`
-              : item?.video
-              ? `<video src="${item?.video}" alt="${item?.name}" 
-            class="w-12 h-12 object-cover rounded-lg flex-shrink-0 border border-gray-200 dark:border-gray-600" controls></video>`
-              : ""
-          }
-          
-          <div class="flex-1 min-w-0">
-            <div class="flex justify-between items-start mb-2 gap-2">
-              <h3 class="font-semibold text-sm truncate">${
-                item?.name || ""
-              }</h3>
-              <span class="bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-200 text-xs px-2 py-1 rounded-full whitespace-nowrap flex-shrink-0 capitalize">
-                ${item?.itemType === "service" ? "Service" : "Product"} Enquiry
-              </span>
-            </div>
-            
-            ${
-              item?.description
-                ? `
-            <p class="text-xs text-gray-600 dark:text-gray-400 mb-3 line-clamp-2 leading-relaxed">
-              ${item.description}
-            </p>
-            `
-                : ""
-            }
-            
-            <div class="bg-white dark:bg-gray-600 rounded-md p-2 text-xs border border-gray-200 dark:border-gray-500">
-              <p class="text-gray-600 dark:text-gray-300 mb-1 font-medium">
-                Buyer's Message:
-              </p>
-              <p class="text-gray-700 dark:text-gray-200 leading-tight">
-                I'm interested in this ${
-                  item?.itemType === "service" ? "service" : "product"
-                }. Please share more details about availability, pricing, and delivery options.
-              </p>
-            </div>
-          </div>
-        </div>
-      `;
+
+      messageContent = {
+        title: `${item?.itemType === "service" ? "Service" : "Product"} Enquiry`,
+        item: {
+          id: item?.id,
+          name: item?.name,
+          type: item?.itemType,
+          description: item?.description || null,
+          image: item?.images?.[0] || null,
+          video: item?.video || null,
+          ...(item?.itemType === "product" &&
+            item?.selectedVariant && {
+              variant: {
+                name: item.selectedVariant.name,
+                id: item.selectedVariant.id,
+              },
+            }),
+          ...(item?.itemType === "service" &&
+            item?.selectedPackage && {
+              package: {
+                name: item.selectedPackage.name,
+                id: item.selectedPackage.id,
+              },
+            }),
+        },
+        buyerMessage: {
+          text: `I'm interested in this ${item?.itemType === "service" ? "service" : "product"}. Please share more details about availability, pricing, and delivery options.`,
+        },
+      };
     }
 
-    // Send the enquiry message
-    onTopicSelect(messageContent);
+    // Send the enquiry message as object
+    onTopicSelect(messageContent, "enquiry_request");
 
-    const quickReply = `
-      <div class="flex items-start gap-2 
-        bg-gray-100 dark:bg-gray-700
-        border border-gray-200 dark:border-gray-600
-        rounded-lg p-3 text-sm 
-        text-gray-700 dark:text-gray-300 mx-auto max-w-md">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <div>
-          <p class="font-medium">Enquiry received!</p>
-          <p class="mt-1 text-xs">Our team will respond to you shortly with detailed quotation and availability.</p>
-        </div>
-      </div>
-    `;
+    const quickReply = {
+      title: "Enquiry received!",
+      message:
+        "Our team will respond to you shortly with detailed quotation and availability.",
+      icon: "clock",
+    };
+
     setTimeout(() => {
-      handleQuickReply(quickReply);
+      handleQuickReply(quickReply, "quick_reply");
     }, 1000);
   };
 
@@ -396,7 +341,7 @@ const SendEnquiryRequestSummary = ({
                               }
                               onChange={(e) => {
                                 const variant = item?.variants.find(
-                                  (v) => v._id === e.target.value
+                                  (v) => v._id === e.target.value,
                                 );
                                 if (variant?.stock <= 0) {
                                   setSnackbar({
@@ -409,7 +354,7 @@ const SendEnquiryRequestSummary = ({
                                 updateCartItem(
                                   index,
                                   "selectedVariant",
-                                  variant
+                                  variant,
                                 );
                                 updateCartItem(index, "quantity", 1);
                               }}
@@ -452,7 +397,7 @@ const SendEnquiryRequestSummary = ({
                               }
                               onChange={(e) => {
                                 const pkg = item?.packages.find(
-                                  (p) => p._id === e.target.value
+                                  (p) => p._id === e.target.value,
                                 );
                                 updateCartItem(index, "selectedPackage", pkg);
                               }}
@@ -557,7 +502,7 @@ const SendEnquiryRequestSummary = ({
                               updateCartItem(
                                 index,
                                 "quantity",
-                                Math.max(1, (item?.quantity || 1) - 1)
+                                Math.max(1, (item?.quantity || 1) - 1),
                               )
                             }
                             className="w-6 h-6 flex items-center justify-center border rounded-l bg-gray-100 hover:bg-gray-200"
@@ -598,7 +543,7 @@ const SendEnquiryRequestSummary = ({
                               updateCartItem(
                                 index,
                                 "quantity",
-                                Math.min((item?.quantity || 1) + 1, maxQty)
+                                Math.min((item?.quantity || 1) + 1, maxQty),
                               );
                             }}
                             className="w-6 h-6 flex items-center justify-center border rounded-r bg-gray-100 hover:bg-gray-200"

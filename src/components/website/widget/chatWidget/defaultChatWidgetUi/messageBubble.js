@@ -57,6 +57,10 @@ const MessageBubble = ({ allMessages = [] }) => {
                         dangerouslySetInnerHTML={{ __html: chat?.message }}
                         className="text-sm dark:text-gray-100 max-w-2xl"
                       />
+                    ) : chat?.type === "enquiry_request" ? (
+                      <EnquiryMessage message={chat?.message} />
+                    ) : chat?.type === "quick_reply" ? (
+                      <QuickReplyMessage message={chat?.message} />
                     ) : (
                       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-4 shadow-sm max-w-sm">
                         {(chat?.type === "text" || !chat?.type) && (
@@ -150,7 +154,7 @@ const MessageBubble = ({ allMessages = [] }) => {
                     </div>
                   </div>
                 </div>
-              )
+              ),
           )}
         </div>
       ))}
@@ -186,4 +190,234 @@ function formatDateHeader(date) {
   }
 }
 
+const EnquiryMessage = ({ message }) => {
+  const renderEnquiryContent = () => {
+    // Check if it's a multi-item enquiry (with price) or single item enquiry
+    const hasMultipleItems = message?.items && Array.isArray(message.items);
+
+    if (hasMultipleItems) {
+      // Multi-item enquiry with pricing
+      return (
+        <div className="flex flex-col gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-4 text-sm text-gray-700 dark:text-gray-200 max-w-md">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-blue-200 dark:border-blue-600 pb-2">
+            <h3 className="font-semibold text-blue-700 dark:text-blue-300">
+              {message?.title || "Enquiry Request"}
+            </h3>
+            <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
+              {message?.status || "Pending"}
+            </span>
+          </div>
+
+          {/* Items List */}
+          <div className="space-y-3">
+            {message.items.map((item, idx) => (
+              <div key={item.id || idx} className="flex items-start gap-3">
+                {/* Media */}
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-10 h-10 object-cover rounded"
+                  />
+                ) : item.video ? (
+                  <video
+                    src={item.video}
+                    className="w-10 h-10 object-cover rounded"
+                    controls
+                    muted
+                  />
+                ) : (
+                  <div className="w-10 h-10 bg-gray-200 dark:bg-gray-600 rounded flex items-center justify-center">
+                    <span className="text-gray-500 dark:text-gray-400 text-xs">
+                      No Image
+                    </span>
+                  </div>
+                )}
+
+                {/* Item Details */}
+                <div className="flex-1">
+                  <h4 className="font-medium text-sm">{item.name}</h4>
+                  {item.variant?.name && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Variant: {item.variant.name}
+                    </p>
+                  )}
+                  {item.package?.name && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Package: {item.package.name}
+                    </p>
+                  )}
+                  <div className="flex justify-between items-start mt-1">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      Qty: {item.quantity}
+                    </span>
+                    <div className="flex flex-wrap gap-1 text-right">
+                      {item.pricing.totalPrice.discount > 0 && (
+                        <div className="text-xs text-gray-500 dark:text-gray-400 line-through">
+                          {formatToINR(
+                            item.pricing.totalPrice.original.toFixed(2),
+                          )}
+                        </div>
+                      )}
+                      <div className="text-xs font-medium">
+                        {formatToINR(item.pricing.totalPrice.final.toFixed(2))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Summary */}
+          {message.summary && (
+            <div className="border-t border-blue-200 dark:border-blue-600 pt-3 mt-2">
+              <div className="flex justify-between text-xs mb-1">
+                <span className="text-gray-600 dark:text-gray-400">
+                  Total Items:
+                </span>
+                <span className="font-medium">
+                  {message.summary.totalItems}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs mb-1">
+                <span className="text-gray-600 dark:text-gray-400">
+                  Total Quantity:
+                </span>
+                <span className="font-medium">
+                  {message.summary.totalQuantity}
+                </span>
+              </div>
+              {message.summary.pricing && (
+                <div className="flex justify-between text-xs font-medium pt-1 border-t border-blue-200 dark:border-blue-600 mt-1">
+                  <span>Total Amount:</span>
+                  <span className="text-blue-700 dark:text-blue-300">
+                    {formatToINR(message.summary.pricing.finalTotal.toFixed(2))}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Buyer Message */}
+          {message.buyerMessage && (
+            <div className="border-t border-blue-200 dark:border-blue-600 pt-3 mt-2">
+              <div className="bg-white dark:bg-gray-700 rounded-md p-3 border border-gray-200 dark:border-gray-600">
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-2 font-medium">
+                  Buyer's Message:
+                </p>
+                <p className="text-xs text-gray-700 dark:text-gray-300 leading-tight">
+                  {message.buyerMessage.text}
+                </p>
+              </div>
+              <div className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
+                <p>Enquiry request sent for review and quotation</p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    } else {
+      // Single item enquiry without pricing
+      const item = message?.item;
+      if (!item) return null;
+
+      return (
+        <div className="flex items-start gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3 text-left text-gray-800 dark:text-gray-100 max-w-sm">
+          {/* Media */}
+          {item.image ? (
+            <img
+              src={item.image}
+              alt={item.name}
+              className="w-12 h-12 object-cover rounded-lg flex-shrink-0 border border-gray-200 dark:border-gray-600"
+            />
+          ) : item.video ? (
+            <video
+              src={item.video}
+              className="w-12 h-12 object-cover rounded-lg flex-shrink-0 border border-gray-200 dark:border-gray-600"
+              controls
+            />
+          ) : null}
+
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+            <div className="flex justify-between items-start mb-2 gap-2">
+              <h3 className="font-semibold text-sm truncate">{item.name}</h3>
+              <span className="bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-200 text-xs px-2 py-1 rounded-full whitespace-nowrap flex-shrink-0 capitalize">
+                {item.type === "service" ? "Service" : "Product"} Enquiry
+              </span>
+            </div>
+
+            {item.description && (
+              <p className="text-xs text-gray-600 dark:text-gray-400 mb-3 line-clamp-2 leading-relaxed">
+                {item.description}
+              </p>
+            )}
+
+            {item.variant && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                Variant: {item.variant.name}
+              </p>
+            )}
+
+            {item.package && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                Package: {item.package.name}
+              </p>
+            )}
+
+            <div className="bg-white dark:bg-gray-600 rounded-md p-2 text-xs border border-gray-200 dark:border-gray-500">
+              <p className="text-gray-600 dark:text-gray-300 mb-1 font-medium">
+                Buyer's Message:
+              </p>
+              <p className="text-gray-700 dark:text-gray-200 leading-tight">
+                {message.buyerMessage?.text ||
+                  `I'm interested in this ${
+                    item.type === "service" ? "service" : "product"
+                  }. Please share more details about availability, pricing, and delivery options.`}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+  };
+
+  return (
+    <div className="flex flex-col min-w-60 max-w-md">
+      {renderEnquiryContent()}
+    </div>
+  );
+};
+
+// Quick Reply Component
+const QuickReplyMessage = ({ message }) => {
+  return (
+    <div className="flex flex-col min-w-60 max-w-md">
+      <div className="flex items-start gap-2 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg p-3 text-sm text-gray-700 dark:text-gray-300 mx-auto max-w-md">
+        {message?.icon == "clock" && (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+        )}
+        <div>
+          <p className="font-medium">{message?.title || ""}</p>
+          <p className="mt-1 text-xs">{message?.message || ""}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
 export default MessageBubble;
