@@ -1603,7 +1603,7 @@ const NewChatTab = ({
     }
   };
 
-  const handleQuickReply = async (messageContent) => {
+  const handleQuickReply = async (messageContent, type = "component") => {
     try {
       setIsTyping(true);
 
@@ -1612,7 +1612,7 @@ const NewChatTab = ({
         const values = {
           senderId: customerAuthData?.customerId,
           message: messageContent,
-          type: "component",
+          type: type ||"component",
           caption: "",
           contentType: "",
           customerId: customerAuthData?.customerId,
@@ -1639,11 +1639,11 @@ const NewChatTab = ({
     }
   };
 
-  const handleTopicSelect = async (messageContent) => {
+  const handleTopicSelect = async (messageContent, type ="component") => {
     try {
       // Send the message
       if (messageContent) {
-        handleSendMessage({ type: "component", content: messageContent });
+        handleSendMessage({ type: type || "component", content: messageContent });
       }
 
       setCurrentStep("chat-active");
@@ -1651,12 +1651,6 @@ const NewChatTab = ({
       console.error("Error handling topic selection:", error);
     }
   };
-
-  // useEffect(() => {
-  //   if (scrollAreaRef.current) {
-  //     scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
-  //   }
-  // }, [allMessages]);
 
   useEffect(() => {
     if (!socketRef.current) {

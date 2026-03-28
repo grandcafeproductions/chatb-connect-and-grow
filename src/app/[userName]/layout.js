@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
     openGraph: {
       title: seo?.title,
       description: seo?.description,
-      url: `https://app.colaber.in/${paramsData?.userName || ""}`,
+      url: `https://www.chatb.app/${paramsData?.userName || ""}`,
       images: seo?.ogImage ? [{ url: seo?.ogImage }] : [],
     },
     twitter: {
