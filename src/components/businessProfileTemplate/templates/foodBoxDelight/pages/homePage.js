@@ -196,8 +196,9 @@ const HomePage = ({
   }, [hasMoreProducts, isProductsLoading]);
 
   return (
-    <Providers>
-      <div className="min-h-screen bg-background pb-20 lg:pb-0">
+    <div className="food-box-delight-theme">
+      <Providers>
+        <div className="min-h-screen bg-background pb-20 lg:pb-0">
         {shouldRenderMobileView && fixedSections?.section?.headerSection && (
           <MobileHeader
             searchQuery={searchQuery}
@@ -323,8 +324,9 @@ const HomePage = ({
         <CartDrawer primaryColor={primaryColor} secondaryColor={secondaryColor} />
         <CheckoutModal primaryColor={primaryColor} secondaryColor={secondaryColor} />
         <LocationSelector primaryColor={primaryColor} secondaryColor={secondaryColor} />
-      </div>
-    </Providers>
+        </div>
+      </Providers>
+    </div>
   );
 };
 

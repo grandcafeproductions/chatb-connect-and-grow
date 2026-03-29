@@ -7,7 +7,6 @@ const TEMPLATE_COMPONENTS = {
 
 const HomePageLayout = (props) => {
   const slug = props?.pageDetails?.templateSlug;
-  console.log(slug, "props?.pageDetails?slug");
   const TemplateComponent = TEMPLATE_COMPONENTS[slug] || DefaultHomePage;
 
   return <TemplateComponent {...props} />;
