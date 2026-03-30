@@ -46,7 +46,7 @@ const MobileFooter = ({
     const params = new URLSearchParams(searchParams?.toString() || "");
     params.set("chat", "open");
     params.set("source", "cart_summary");
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(`${pathname}/chat?${params.toString()}`);
   };
 
   return (
