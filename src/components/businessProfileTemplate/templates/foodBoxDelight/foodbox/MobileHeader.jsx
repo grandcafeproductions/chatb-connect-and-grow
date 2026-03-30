@@ -10,6 +10,7 @@ const MobileHeader = ({
   fixedSections = {},
   baseUrl = "",
   viewMode = "both",
+  logo = "",
 }) => {
   const { totalItems } = useCart();
   const { location, setLocationModalOpen } = useLocation();
@@ -27,7 +28,11 @@ const MobileHeader = ({
   const secondaryColor = getHeaderItem("Logo text 2 Color").value || "#ffb300";
   const logoUrl = logoText1Item.url || logoText2Item.url || `${baseUrl}/`;
   const mobileVisibilityClass =
-    viewMode === "mobile" ? "block" : viewMode === "desktop" ? "hidden" : "lg:hidden";
+    viewMode === "mobile"
+      ? "block"
+      : viewMode === "desktop"
+        ? "hidden"
+        : "lg:hidden";
 
   const openCartSummary = () => {
     const params = new URLSearchParams(searchParams?.toString() || "");
@@ -37,13 +42,24 @@ const MobileHeader = ({
   };
 
   return (
-    <header className={`sticky top-0 z-50 bg-card shadow-md ${mobileVisibilityClass}`}>
+    <header
+      className={`sticky top-0 z-50 bg-card shadow-md ${mobileVisibilityClass}`}
+    >
       <div className="flex items-center justify-between px-4 py-3">
         <Link href={logoUrl} className="flex items-center gap-2">
-          <span style={{ color: primaryColor }} className="text-2xl font-display font-bold">
+          {logo && (
+            <img src={logo} alt="logo" className="h-8 w-8 object-contain" />
+          )}
+          <span
+            style={{ color: primaryColor }}
+            className="text-2xl font-display font-bold"
+          >
             {logoText1Item.value || "Food"}
           </span>
-          <span style={{ color: secondaryColor }} className="text-2xl font-display font-bold">
+          <span
+            style={{ color: secondaryColor }}
+            className="text-2xl font-display font-bold"
+          >
             {logoText2Item.value || "BOX"}
           </span>
         </Link>
