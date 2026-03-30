@@ -178,7 +178,15 @@ const FoodCard = ({
                   {qty}
                 </span>
                 <button
-                  onClick={() => updateQuantity(item?.id || item?._id, qty + 1)}
+                  onClick={() => {
+                    const maxQty =
+                              item?.variants?.length > 0
+                                ? item?.selectedVariant
+                                  ? item?.selectedVariant?.stock
+                                  : item?.variants?.[0]?.stock
+                                : item?.inventory?.totalQuantity;
+
+                    updateQuantity(item?.id || item?._id,   Math.min(qty + 1, maxQty))}}
                   className="p-1.5"
                 >
                   <Plus className="h-3 w-3" />
