@@ -49,7 +49,7 @@ export function RelatedServicesList({
               key={`mobile-${index}-${service?._id}`}
               className="min-w-[70%] snap-start"
             >
-              <Card className="overflow-hidden   group hover:shadow-xl transition-shadow h-full border border-slate-100">
+              <Card className="h-full overflow-hidden border border-slate-200 bg-white text-slate-900 shadow-sm transition-shadow group hover:shadow-xl">
                 <Link href={`${baseUrl}/service/${service?.slug || ""}`}>
                   <div className="relative h-40 sm:h-44 overflow-hidden cursor-pointer">
                     <img
@@ -136,7 +136,7 @@ export function RelatedServicesList({
       <div className="hidden md:grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2 md:gap-2">
         {services.slice(0, isMobile ? 4 : 5).map((service) => {
           return (
-            <Card className="overflow-hidden   group hover:shadow-xl transition-shadow h-full border border-slate-100">
+            <Card className="h-full overflow-hidden border border-slate-200 bg-white text-slate-900 shadow-sm transition-shadow group hover:shadow-xl">
               <Link href={`${baseUrl}/service/${service?.slug || ""}`}>
                 <div className="relative h-40 sm:h-44 overflow-hidden cursor-pointer">
                   <img
