@@ -1,4 +1,4 @@
-import { Plus, Minus, Info, Clock, X } from "lucide-react";
+import { Plus, Minus, Info, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useLocation } from "../context/LocationContext";
 import { formatToINR } from "@/utils/price/priceUtil";
@@ -113,26 +113,11 @@ const FoodCard = ({
             alt={item?.name}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
-          {item?.isBestseller && (
-            <span
-              style={{ backgroundColor: primaryColor }}
-              className="absolute left-2 top-2 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground"
-            >
-              Bestseller
-            </span>
-          )}
           {hasDiscount && (
-            <span className="absolute right-2 top-2 rounded-md bg-success px-2 py-0.5 text-[10px] font-bold text-success-foreground">
+            <span className="absolute right-2 top-2 rounded-md bg-green-500 px-2 py-0.5 text-[10px] font-bold text-white">
               {Math.round((1 - salePrice / basePrice) * 100)}% OFF
             </span>
           )}
-          <span
-            className={`absolute left-2 bottom-2 flex h-4 w-4 items-center justify-center rounded-sm border ${item?.isVeg ? "border-success" : "border-destructive"}`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${item?.isVeg ? "bg-success" : "bg-destructive"}`}
-            />
-          </span>
 
           {/* Info icon - from second UI */}
           <button
@@ -149,23 +134,6 @@ const FoodCard = ({
         {/* Content */}
         <div className={contentClass}>
           <h3 className={titleClass}>{item?.name}</h3>
-
-          {/* Rating and prep time - from second UI */}
-          {/* <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="flex items-center gap-0.5">
-            <Star
-              className="h-3 w-3"
-              style={{ fill: secondaryColor, color: secondaryColor }}
-            />
-            {item?.rating || 0}
-          </span>
-          <span>•</span>
-          <span className="flex items-center gap-0.5">
-            <Clock className="h-3 w-3" />
-            {item?.prepTime}
-          </span>
-        </div> */}
-
           <p className={descriptionClass}>{item?.description}</p>
 
           <div className="mt-3 flex items-center justify-between">
@@ -244,29 +212,9 @@ const FoodCard = ({
               >
                 <X className="h-4 w-4" />
               </button>
-              <span
-                className={`absolute left-2 bottom-2 flex h-5 w-5 items-center justify-center rounded-sm border ${item?.isVeg ? "border-success" : "border-destructive"}`}
-              >
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${item?.isVeg ? "bg-success" : "bg-destructive"}`}
-                />
-              </span>
             </div>
             <div className="p-4 space-y-2">
               <h3 className="text-lg font-display font-bold">{item?.name}</h3>
-              {/* <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-0.5">
-                <Star 
-                  className="h-3 w-3" 
-                  style={{ fill: secondaryColor, color: secondaryColor }}
-                /> 
-                {item?.rating || 0}
-              </span>
-              <span className="flex items-center gap-0.5">
-                <Clock className="h-3 w-3" /> 
-                {item?.prepTime}
-              </span>
-            </div> */}
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {item?.description}
               </p>

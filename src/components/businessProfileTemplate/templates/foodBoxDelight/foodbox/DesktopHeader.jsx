@@ -105,7 +105,7 @@ const DesktopHeader = ({
             className="relative flex items-center gap-2 rounded-full px-4 py-2.5 text-primary-foreground shadow-lg transition-opacity hover:opacity-90"
           >
             <ShoppingCart className="h-4 w-4" />
-            <span className="text-sm font-semibold">₹{totalPrice}</span>
+            {/* <span className="text-sm font-semibold">₹{totalPrice}</span> */}
             {totalItems > 0 && (
               <span
                 style={{ backgroundColor: logoText2Color }}
