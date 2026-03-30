@@ -14,7 +14,7 @@ const getIconForMenu = (label = "", url = "") => {
   const normalized = `${label} ${url}`.toLowerCase();
 
   if (normalized.includes("home") || url === "/") return Home;
-  if (normalized.includes("service")) return Search;
+  if (normalized.includes("search")) return Search;
   if (normalized.includes("chat")) return MessageCircle;
   if (normalized.includes("offer")) return Tag;
   if (normalized.includes("account")) return User;
