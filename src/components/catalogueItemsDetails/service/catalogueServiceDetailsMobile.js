@@ -461,40 +461,46 @@ export default function CatalogueServiceDetailsMobile({
         </div>
 
         <div className="px-4 mb-4">
-          <h3 className="text-lg font-semibold mb-2">Description</h3>
-          <div className="relative">
-            <div
-              className={`text-base text-gray-600 whitespace-pre-line transition-all ${
-                isExpanded ? "line-clamp-none" : "line-clamp-3"
-              }`}
-            >
-              {description || ""}
-            </div>
-
-            {shouldShowToggle && !isExpanded && (
-              <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white to-transparent flex items-end justify-center pt-4">
-                <button
-                  onClick={() => setIsExpanded(true)}
-                  className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+          <Card className="border-slate-200 bg-white text-slate-900 shadow-sm">
+            <CardContent className="p-5">
+              <h3 className="mb-2 text-lg font-semibold text-slate-900">
+                Description
+              </h3>
+              <div className="relative">
+                <div
+                  className={`whitespace-pre-line text-base text-slate-600 transition-all ${
+                    isExpanded ? "line-clamp-none" : "line-clamp-3"
+                  }`}
                 >
-                  <ChevronDown className="h-4 w-4" />
-                  Show more
-                </button>
-              </div>
-            )}
+                  {description || ""}
+                </div>
 
-            {shouldShowToggle && isExpanded && (
-              <div className="pt-2">
-                <button
-                  onClick={() => setIsExpanded(false)}
-                  className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
-                >
-                  <ChevronUp className="h-4 w-4" />
-                  Show less
-                </button>
+                {shouldShowToggle && !isExpanded && (
+                  <div className="absolute bottom-0 left-0 right-0 flex h-8 items-end justify-center bg-gradient-to-t from-white to-transparent pt-4">
+                    <button
+                      onClick={() => setIsExpanded(true)}
+                      className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                      Show more
+                    </button>
+                  </div>
+                )}
+
+                {shouldShowToggle && isExpanded && (
+                  <div className="pt-2">
+                    <button
+                      onClick={() => setIsExpanded(false)}
+                      className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+                    >
+                      <ChevronUp className="h-4 w-4" />
+                      Show less
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Package Variants - Mobile */}
@@ -541,7 +547,7 @@ export default function CatalogueServiceDetailsMobile({
 
         {/* Inclusions Card */}
         <div id="inclusions" ref={inclusionsRef} className="px-4">
-          <Card className="mb-6">
+          <Card className="mb-6 border-slate-200 bg-white text-slate-900 shadow-sm">
             <CardContent className="p-5">
               <h4 className="text-lg font-bold text-slate-800 mb-4">
                 What&apos;s Included in {selectedVariant?.name}
@@ -618,7 +624,7 @@ export default function CatalogueServiceDetailsMobile({
 
         <Button
           variant="outline"
-          className="w-fit"
+          className="w-fit border-slate-200 bg-white text-slate-900 hover:bg-slate-50 hover:text-slate-900"
           size="lg"
           onClick={handleCustomPackage}
         >

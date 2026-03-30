@@ -305,7 +305,7 @@ export default function CatalogueServiceDetailsDesktop({
             </div>
 
             {/* Description Card */}
-            <Card className="mt-6">
+            <Card className="mt-6 border-slate-200 bg-white text-slate-900 shadow-sm">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between gap-2 text-slate-600 mb-4">
                   <h1 className="text-2xl font-bold text-left text-slate-800">
@@ -371,7 +371,7 @@ export default function CatalogueServiceDetailsDesktop({
 
           {/* Right Column - Booking Panel */}
           <div className="lg:col-span-3">
-            <Card className="sticky top-6">
+            <Card className="sticky top-6 border-slate-200 bg-white text-slate-900 shadow-sm">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-slate-800 mb-4">
                   Select Your Package
@@ -460,7 +460,7 @@ export default function CatalogueServiceDetailsDesktop({
 
                   <Button
                     variant="outline"
-                    className="w-full"
+                    className="w-full border-slate-200 bg-white text-slate-900 hover:bg-slate-50 hover:text-slate-900"
                     size="lg"
                     onClick={handleCustomPackage}
                   >
