@@ -15,7 +15,7 @@ const Page = async ({ params, searchParams }) => {
 
     const response = await getPublishedBusinessProfileWebsitePageDataApi({
       paramsData,
-      customRoute: "/cart",
+      customRoute: "/",
     });
 
     // Check if response exists and has valid data
