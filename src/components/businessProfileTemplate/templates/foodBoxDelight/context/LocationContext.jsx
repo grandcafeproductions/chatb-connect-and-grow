@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 const LocationContext = createContext(null);
 
 export const useLocation = () => {
@@ -27,8 +33,53 @@ export const LocationProvider = ({ children }) => {
   const [location, setLoc] = useState(null);
   const [isLocationModalOpen, setLocationModalOpen] = useState(false);
 
-  const setLocation = useCallback((loc) => setLoc(loc), []);
-  const clearLocation = useCallback(() => setLoc(null), []);
+  useEffect(() => {
+    const storedData = localStorage.getItem("userDeliveryData");
+    if (!storedData) return;
+
+    try {
+      const parsedData = JSON.parse(storedData);
+      setLoc({
+        ...parsedData,
+        address:
+          parsedData?.address ||
+          parsedData?.fullAddress ||
+          parsedData?.city ||
+          "Selected location",
+        lat: parsedData?.lat || parsedData?.latitude || null,
+        lng: parsedData?.lng || parsedData?.longitude || null,
+      });
+    } catch (error) {
+      console.error("Error parsing stored FoodBox location:", error);
+    }
+  }, []);
+
+  const setLocation = useCallback((loc) => {
+    const normalizedLocation = {
+      ...loc,
+      address:
+        loc?.address || loc?.fullAddress || loc?.city || "Selected location",
+      lat: loc?.lat || loc?.latitude || null,
+      lng: loc?.lng || loc?.longitude || null,
+    };
+
+    setLoc(normalizedLocation);
+    localStorage.setItem(
+      "userDeliveryData",
+      JSON.stringify({
+        ...normalizedLocation,
+        latitude:
+          normalizedLocation?.latitude || normalizedLocation?.lat || null,
+        longitude:
+          normalizedLocation?.longitude || normalizedLocation?.lng || null,
+      }),
+    );
+  }, []);
+
+  const clearLocation = useCallback(() => {
+    setLoc(null);
+    localStorage.removeItem("userDeliveryData");
+  }, []);
 
   const requireLocation = useCallback(() => {
     if (!location) {

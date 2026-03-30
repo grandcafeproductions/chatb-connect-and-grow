@@ -323,8 +323,12 @@ const HomePage = ({
 
         <CartDrawer primaryColor={primaryColor} secondaryColor={secondaryColor} />
         <CheckoutModal primaryColor={primaryColor} secondaryColor={secondaryColor} />
-        <LocationSelector primaryColor={primaryColor} secondaryColor={secondaryColor} />
-        </div>
+        <LocationSelector
+          accountTypeId={accountTypeId}
+          primaryColor={primaryColor}
+          secondaryColor={secondaryColor}
+        />
+      </div>
       </Providers>
     </div>
   );
