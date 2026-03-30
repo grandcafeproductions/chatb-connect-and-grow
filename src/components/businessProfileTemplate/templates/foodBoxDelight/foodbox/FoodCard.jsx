@@ -11,7 +11,7 @@ const FoodCard = ({
 }) => {
   const { items, addItem, updateQuantity } = useCart();
   const { requireLocation } = useLocation();
-  const cartItem = items.find((i) => i.id === item?.id);
+  const cartItem = items.find((i) => (i?.cartItemId || i?.id || i?._id) === (item?.id || item?._id));
   const qty = cartItem?.quantity || 0;
 
   const product = item;
@@ -185,7 +185,7 @@ const FoodCard = ({
               className="flex items-center gap-1 rounded-lg px-1 text-primary-foreground"
             >
               <button
-                onClick={() => updateQuantity(item?.id, qty - 1)}
+                onClick={() => updateQuantity(item?.id || item?._id, qty - 1)}
                 className="p-1.5"
               >
                 <Minus className="h-3 w-3" />
@@ -194,7 +194,7 @@ const FoodCard = ({
                 {qty}
               </span>
               <button
-                onClick={() => updateQuantity(item?.id, qty + 1)}
+                onClick={() => updateQuantity(item?.id || item?._id, qty + 1)}
                 className="p-1.5"
               >
                 <Plus className="h-3 w-3" />

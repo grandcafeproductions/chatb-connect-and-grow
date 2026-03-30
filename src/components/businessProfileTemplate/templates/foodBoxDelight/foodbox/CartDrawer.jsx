@@ -38,18 +38,18 @@ const CartDrawer = ({
           ) : (
             <div className="space-y-3">
               {items.map(item => (
-                <div key={item.id} className="flex gap-3 rounded-lg border border-border p-3">
-                  <img src={item.image} alt={item.name} className="h-16 w-16 rounded-lg object-cover" />
+                <div key={item.cartItemId || item.id || item._id} className="flex gap-3 rounded-lg border border-border p-3">
+                  <img src={item.image || item.images?.[0]} alt={item.name} className="h-16 w-16 rounded-lg object-cover" />
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-semibold truncate">{item.name}</h4>
                     <p className="text-sm font-bold" style={{ color: primaryColor }}>₹{item.price * item.quantity}</p>
                     <div className="mt-1 flex items-center gap-2">
                       <div className="flex items-center rounded-md bg-muted">
-                        <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1"><Minus className="h-3 w-3" /></button>
+                        <button type="button" onClick={() => updateQuantity(item.cartItemId || item.id || item._id, item.quantity - 1)} className="p-1"><Minus className="h-3 w-3" /></button>
                         <span className="px-2 text-xs font-bold">{item.quantity}</span>
-                        <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-1"><Plus className="h-3 w-3" /></button>
+                        <button type="button" onClick={() => updateQuantity(item.cartItemId || item.id || item._id, item.quantity + 1)} className="p-1"><Plus className="h-3 w-3" /></button>
                       </div>
-                      <button type="button" onClick={() => removeItem(item.id)} className="text-destructive"><Trash2 className="h-3 w-3" /></button>
+                      <button type="button" onClick={() => removeItem(item.cartItemId || item.id || item._id)} className="text-destructive"><Trash2 className="h-3 w-3" /></button>
                     </div>
                   </div>
                 </div>

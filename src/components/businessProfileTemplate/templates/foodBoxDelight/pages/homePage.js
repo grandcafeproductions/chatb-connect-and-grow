@@ -197,7 +197,7 @@ const HomePage = ({
 
   return (
     <div className="food-box-delight-theme">
-      <Providers>
+      <Providers pageDetails={pageDetails}>
         <div className="min-h-screen bg-background pb-20 lg:pb-0">
         {shouldRenderMobileView && fixedSections?.section?.headerSection && (
           <MobileHeader
