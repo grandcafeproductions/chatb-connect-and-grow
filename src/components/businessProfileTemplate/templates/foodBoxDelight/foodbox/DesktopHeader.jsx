@@ -1,5 +1,6 @@
 import { MapPin, Phone, Search, ShoppingCart, User } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCart } from "../context/CartContext";
 import { useLocation } from "../context/LocationContext";
 
@@ -11,8 +12,11 @@ const DesktopHeader = ({
   viewMode = "both",
   logo = "",
 }) => {
-  const { totalItems, totalPrice, setCartOpen } = useCart();
+  const { totalItems, totalPrice } = useCart();
   const { location, setLocationModalOpen } = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const headerValues = fixedSections?.section?.headerSection?.values || [];
 
   const getHeaderItem = (key) =>
@@ -30,6 +34,13 @@ const DesktopHeader = ({
       : viewMode === "mobile"
         ? "hidden"
         : "hidden lg:block";
+
+  const openCartSummary = () => {
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("chat", "open");
+    params.set("source", "cart_summary");
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   return (
     <header className={`sticky top-0 z-50 bg-card shadow-md ${desktopVisibilityClass}`}>
@@ -89,7 +100,7 @@ const DesktopHeader = ({
 
           <button
             type="button"
-            onClick={() => setCartOpen(true)}
+            onClick={openCartSummary}
             style={{ backgroundColor: logoText1Color }}
             className="relative flex items-center gap-2 rounded-full px-4 py-2.5 text-primary-foreground shadow-lg transition-opacity hover:opacity-90"
           >

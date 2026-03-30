@@ -13,13 +13,13 @@ const FoodGrid = ({
   <section
     className={`group relative ${
       viewMode === "mobile"
-        ? "py-4"
+        ? "p-4"
         : viewMode === "desktop"
           ? "py-6"
           : "py-4 lg:py-6"
     }`}
   >
-    <div className="container mx-auto">
+    <div className="md:container mx-auto">
       {isEditMode && onEdit && (
         <div className="absolute right-2 top-2 z-20">
           <div className="relative flex items-center">

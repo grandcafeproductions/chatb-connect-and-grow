@@ -30,7 +30,7 @@ const HomePage = ({
   fixedSections,
 }) => {
   const accountTypeId = pageDetails?.accountTypeId;
-
+  console.log("pageDetails viewMode", viewMode);
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
   const [catalogue, setCatalogue] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");

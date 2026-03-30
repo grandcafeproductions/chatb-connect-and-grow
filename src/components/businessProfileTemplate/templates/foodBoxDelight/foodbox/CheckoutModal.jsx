@@ -3,6 +3,24 @@ import { X, MapPin, CreditCard, Banknote, Smartphone, CheckCircle2 } from "lucid
 import { useCart } from "../context/CartContext";
 // import { toast } from "sonner";
 
+const getCartItemUnitPrice = (item) => {
+  if (item?.selectedVariant) {
+    return (
+      item?.selectedVariant?.salePrice ||
+      item?.selectedVariant?.basePrice ||
+      0
+    );
+  }
+
+  if (item?.selectedPackage) {
+    const basePrice = item?.selectedPackage?.price || 0;
+    const discountPercentage = item?.selectedPackage?.discountPercentage || 0;
+    return basePrice * (1 - discountPercentage / 100);
+  }
+
+  return item?.pricing?.salePrice || item?.pricing?.basePrice || item?.price || 0;
+};
+
 const CheckoutModal = ({
   primaryColor = "#f34a16",
 }) => {
@@ -102,7 +120,7 @@ const CheckoutModal = ({
               ))}
 
               <div className="mt-4 rounded-lg bg-muted p-3 space-y-1">
-                <div className="flex justify-between text-sm"><span>Items ({items.length})</span><span>₹{totalPrice}</span></div>
+                <div className="flex justify-between text-sm"><span>Items ({items.length})</span><span>₹{items.reduce((sum, item) => sum + getCartItemUnitPrice(item) * (item?.quantity || 0), 0)}</span></div>
                 <div className="flex justify-between text-sm"><span>Delivery</span><span>{deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}</span></div>
                 <div className="flex justify-between text-sm"><span>Taxes</span><span>₹{taxes}</span></div>
                 <div className="flex justify-between font-bold border-t border-border pt-1"><span>Total</span><span>₹{grandTotal}</span></div>

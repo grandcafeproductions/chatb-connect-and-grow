@@ -1,5 +1,6 @@
 import { MapPin, Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCart } from "../context/CartContext";
 import { useLocation } from "../context/LocationContext";
 
@@ -10,8 +11,11 @@ const MobileHeader = ({
   baseUrl = "",
   viewMode = "both",
 }) => {
-  const { totalItems, setCartOpen } = useCart();
+  const { totalItems } = useCart();
   const { location, setLocationModalOpen } = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const headerValues = fixedSections?.section?.headerSection?.values || [];
 
   const getHeaderItem = (key) =>
@@ -24,6 +28,13 @@ const MobileHeader = ({
   const logoUrl = logoText1Item.url || logoText2Item.url || `${baseUrl}/`;
   const mobileVisibilityClass =
     viewMode === "mobile" ? "block" : viewMode === "desktop" ? "hidden" : "lg:hidden";
+
+  const openCartSummary = () => {
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("chat", "open");
+    params.set("source", "cart_summary");
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   return (
     <header className={`sticky top-0 z-50 bg-card shadow-md ${mobileVisibilityClass}`}>
@@ -51,7 +62,7 @@ const MobileHeader = ({
 
           <button
             type="button"
-            onClick={() => setCartOpen(true)}
+            onClick={openCartSummary}
             style={{ backgroundColor: primaryColor }}
             className="relative ml-2 rounded-full p-2 text-primary-foreground"
           >

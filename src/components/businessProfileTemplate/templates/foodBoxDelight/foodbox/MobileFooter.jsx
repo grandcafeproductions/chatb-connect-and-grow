@@ -7,6 +7,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCart } from "../context/CartContext";
 
 const getIconForMenu = (label = "", url = "") => {
@@ -29,7 +30,10 @@ const MobileFooter = ({
   viewMode = "both",
 }) => {
   const footerValues = fixedSections?.section?.mobFooterSection?.values || [];
-  const { totalItems, setCartOpen } = useCart();
+  const { totalItems } = useCart();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const menuItems = footerValues.filter((item) => item.key === "Menue");
   const mobileVisibilityClass =
     viewMode === "mobile"
@@ -37,6 +41,13 @@ const MobileFooter = ({
       : viewMode === "desktop"
         ? "hidden"
         : "lg:hidden";
+
+  const openCartSummary = () => {
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("chat", "open");
+    params.set("source", "cart_summary");
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   return (
     <nav
@@ -53,7 +64,7 @@ const MobileFooter = ({
               <button
                 type="button"
                 key={`${item?.value}-${index}`}
-                onClick={() => setCartOpen(true)}
+                onClick={openCartSummary}
                 className="relative flex flex-col items-center gap-0.5 px-3 py-1 text-muted-foreground"
               >
                 <ShoppingCart className="h-5 w-5" />

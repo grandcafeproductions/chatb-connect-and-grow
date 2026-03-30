@@ -31,7 +31,7 @@ const OfferBanner = ({
   });
 
   const sectionSpacingClass =
-    viewMode === "mobile" ? "py-4" : viewMode === "desktop" ? "py-6" : "py-4 lg:py-6";
+    viewMode === "mobile" ? "p-4 " : viewMode === "desktop" ? "py-6" : "py-4 lg:py-6";
   const titleClass =
     viewMode === "mobile"
       ? "mb-3 flex items-center gap-2 text-lg font-display font-bold"
@@ -57,7 +57,7 @@ const OfferBanner = ({
 
   return (
     <section className={`group relative ${sectionSpacingClass}`}>
-      <div className="container mx-auto">
+      <div className="md:container mx-auto">
         {isEditMode && onEditTitle && (
           <div className="absolute right-2 top-2 z-20">
             <div className="group/edit relative flex items-center">
