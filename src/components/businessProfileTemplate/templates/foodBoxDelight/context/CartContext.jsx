@@ -1,147 +1,135 @@
 import React, {
   createContext,
-  useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from "react";
-const CartContext = createContext(null);
+import {
+  CartProvider as DefaultCartProvider,
+  useCart as useDefaultCart,
+} from "@/components/businessProfileTemplate/context/v1CartContext";
 
-const CART_STORAGE_KEY = "foodBoxCart";
+const FoodBoxCartUiContext = createContext(null);
 
-export const useCart = () => {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error("useCart must be used within CartProvider");
-  return ctx;
+const getFoodBoxItemId = (item) => item?.id || item?._id;
+
+const getFoodBoxItemPrice = (item) => {
+  if (!item) return 0;
+
+  if (item?.selectedVariant) {
+    return (
+      item?.selectedVariant?.salePrice ||
+      item?.selectedVariant?.basePrice ||
+      0
+    );
+  }
+
+  if (item?.selectedPackage) {
+    const basePrice = item?.selectedPackage?.price || 0;
+    const discountPercentage =
+      item?.selectedPackage?.discountPercentage || 0;
+    return basePrice * (1 - discountPercentage / 100);
+  }
+
+  return item?.pricing?.salePrice || item?.pricing?.basePrice || item?.price || 0;
 };
 
-const getItemId = (item) => item?.cartItemId || item?.id || item?._id;
-
-const normalizeCartItem = (item, quantity = 1, accountTypeId = "") => {
-  const id = item?.id || item?._id;
-  const image = item?.image || item?.images?.[0] || "";
-  const basePrice =
-    item?.price ||
-    item?.pricing?.salePrice ||
-    item?.pricing?.basePrice ||
-    item?.variants?.[0]?.salePrice ||
-    item?.variants?.[0]?.basePrice ||
-    0;
-
-  return {
-    ...item,
-    id,
-    _id: item?._id || id,
-    cartItemId: id,
-    image,
-    price: basePrice,
-    quantity,
-    accountTypeId: item?.accountTypeId || accountTypeId || "",
-  };
-};
-
-export const CartProvider = ({ children, pageDetails }) => {
-  const [items, setItems] = useState([]);
+const FoodBoxCartUiProvider = ({ children }) => {
   const [isCartOpen, setCartOpen] = useState(false);
   const [isCheckoutOpen, setCheckoutOpen] = useState(false);
-  const accountTypeId = pageDetails?.accountTypeId || "";
 
-  useEffect(() => {
-    try {
-      const storedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
-      const nextItems = Array.isArray(storedCart)
-        ? storedCart.filter(
-            (item) => !accountTypeId || item?.accountTypeId === accountTypeId,
-          )
-        : [];
-      setItems(nextItems);
-    } catch (error) {
-      console.error("Error restoring FoodBox cart:", error);
-      setItems([]);
-    }
-  }, [accountTypeId]);
-
-  useEffect(() => {
-    try {
-      const storedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
-      const otherAccountItems = Array.isArray(storedCart)
-        ? storedCart.filter(
-            (item) => accountTypeId && item?.accountTypeId !== accountTypeId,
-          )
-        : [];
-      localStorage.setItem(
-        CART_STORAGE_KEY,
-        JSON.stringify([...otherAccountItems, ...items]),
-      );
-    } catch (error) {
-      console.error("Error saving FoodBox cart:", error);
-    }
-  }, [accountTypeId, items]);
-
-  const addItem = useCallback((item) => {
-    const normalizedItem = normalizeCartItem(item, 1, accountTypeId);
-
-    setItems((prev) => {
-      const itemId = getItemId(normalizedItem);
-      const existing = prev.find((entry) => getItemId(entry) === itemId);
-
-      if (existing) {
-        return prev.map((entry) =>
-          getItemId(entry) === itemId
-            ? { ...entry, quantity: entry.quantity + 1 }
-            : entry,
-        );
-      }
-
-      return [...prev, normalizedItem];
-    });
-  }, [accountTypeId]);
-
-  const removeItem = useCallback((id) => {
-    setItems((prev) => prev.filter((item) => getItemId(item) !== id));
-  }, []);
-
-  const updateQuantity = useCallback((id, qty) => {
-    if (qty <= 0) {
-      setItems((prev) => prev.filter((item) => getItemId(item) !== id));
-    } else {
-      setItems((prev) =>
-        prev.map((item) =>
-          getItemId(item) === id ? { ...item, quantity: qty } : item,
-        ),
-      );
-    }
-  }, []);
-
-  const clearCart = useCallback(() => setItems([]), []);
-
-  const totalItems = useMemo(
-    () => items.reduce((sum, item) => sum + item.quantity, 0),
-    [items],
-  );
-  const totalPrice = useMemo(
-    () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [items],
+  const value = useMemo(
+    () => ({
+      isCartOpen,
+      setCartOpen,
+      isCheckoutOpen,
+      setCheckoutOpen,
+    }),
+    [isCartOpen, isCheckoutOpen],
   );
 
   return (
-    <CartContext.Provider
-      value={{
-        items,
-        addItem,
-        removeItem,
-        updateQuantity,
-        clearCart,
-        totalItems,
-        totalPrice,
-        isCartOpen,
-        setCartOpen,
-        isCheckoutOpen,
-        setCheckoutOpen,
-      }}
-    >
+    <FoodBoxCartUiContext.Provider value={value}>
       {children}
-    </CartContext.Provider>
+    </FoodBoxCartUiContext.Provider>
   );
+};
+
+export const CartProvider = ({ children, pageDetails }) => {
+  return (
+    <DefaultCartProvider pageDetails={pageDetails}>
+      <FoodBoxCartUiProvider>{children}</FoodBoxCartUiProvider>
+    </DefaultCartProvider>
+  );
+};
+
+export const useCart = () => {
+  const defaultCart = useDefaultCart();
+  const cartUi = useContext(FoodBoxCartUiContext);
+
+  if (!cartUi) {
+    throw new Error("useCart must be used within CartProvider");
+  }
+
+  const items = defaultCart?.cart || [];
+
+  const addItem = async (item) => {
+    await defaultCart?.addToCart({
+      item,
+      quantity: 1,
+      catalogueType: item?.type === "service" ? "service" : "product",
+    });
+  };
+
+  const removeItem = async (id) => {
+    const index = items.findIndex((item) => getFoodBoxItemId(item) === id);
+    if (index >= 0) {
+      await defaultCart?.removeFromCart(index);
+    }
+  };
+
+  const updateQuantity = async (id, qty) => {
+    const index = items.findIndex((item) => getFoodBoxItemId(item) === id);
+    if (index < 0) return;
+
+    if (qty <= 0) {
+      await defaultCart?.removeFromCart(index);
+      return;
+    }
+
+    await defaultCart?.updateCartItem(index, "quantity", qty);
+  };
+
+  const clearCart = async () => {
+    for (let index = items.length - 1; index >= 0; index -= 1) {
+      // default context remove works by index, so reverse order is safest
+      // while the array is shrinking.
+      // eslint-disable-next-line no-await-in-loop
+      await defaultCart?.removeFromCart(index);
+    }
+  };
+
+  const totalItems = items.reduce((sum, item) => sum + (item?.quantity || 0), 0);
+  const totalPrice = items.reduce(
+    (sum, item) => sum + getFoodBoxItemPrice(item) * (item?.quantity || 0),
+    0,
+  );
+
+  return {
+    items,
+    addItem,
+    removeItem,
+    updateQuantity,
+    clearCart,
+    totalItems,
+    totalPrice,
+    isCartOpen: cartUi.isCartOpen,
+    setCartOpen: cartUi.setCartOpen,
+    isCheckoutOpen: cartUi.isCheckoutOpen,
+    setCheckoutOpen: cartUi.setCheckoutOpen,
+    customerAuthData: defaultCart?.customerAuthData,
+    cartCount: defaultCart?.cartCount,
+    shippingZones: defaultCart?.shippingZones,
+    setShippingZones: defaultCart?.setShippingZones,
+  };
 };
