@@ -61,10 +61,10 @@ const DesktopHeader = ({
           <button
             type="button"
             onClick={() => setLocationModalOpen(true)}
-            className="flex items-center gap-2 text-sm text-muted-foreground transition-opacity hover:opacity-80"
+            className="flex items-center gap-2 text-sm text-muted-foreground transition-opacity hover:opacity-80 "
           >
             <MapPin className="h-4 w-4" style={{ color: logoText1Color }} />
-            <span>{location ? location.address : "Set delivery location"}</span>
+            <span className="max-w-[250px] truncate">{location ? location?.address : "Set delivery location"}</span>
           </button>
         </div>
 
