@@ -209,14 +209,16 @@ const WebchatTemplateMessage = ({ message }) => {
           )}
 
           {fields.length > 0 ? (
-            <div className="space-y-0 text-[13px] leading-[1.5]">
+            <div className="space-y-2 text-[13px] leading-[1.5]">
               {fields.map((row, index) => (
                 <div
                   key={`${row.label}-${index}`}
-                  className="grid grid-cols-[minmax(60px,auto),1fr] items-start gap-x-3 py-[1px]"
+                  className="flex flex-col gap-0.5"
                 >
-                  <span className="text-[#1f433b] break-words">{row.label}</span>
-                  <span className="text-right font-medium text-[#18362f] break-words">
+                  <span className="text-[#1f433b] text-[12px] break-words">
+                    {row.label}
+                  </span>
+                  <span className="font-medium text-[#18362f] break-words">
                     {row.value}
                   </span>
                 </div>
@@ -225,14 +227,16 @@ const WebchatTemplateMessage = ({ message }) => {
           ) : null}
 
           {items.length > 0 ? (
-            <div className="space-y-0.5 text-[13px] leading-[1.5] mt-2">
+            <div className="space-y-2 text-[13px] leading-[1.5] mt-2">
               {items.map((item, index) => (
                 <div
                   key={`${item.label}-${index}`}
-                  className="grid grid-cols-[1fr,auto] gap-x-3 py-[1px]"
+                  className="flex flex-col gap-0.5"
                 >
-                  <span className="text-[#18362f] break-words">{item.label}</span>
-                  <span className="font-medium text-[#18362f] whitespace-nowrap">
+                  <span className="text-[#1f433b] text-[12px] break-words">
+                    {item.label}
+                  </span>
+                  <span className="font-medium text-[#18362f] break-words">
                     {item.value}
                   </span>
                 </div>
