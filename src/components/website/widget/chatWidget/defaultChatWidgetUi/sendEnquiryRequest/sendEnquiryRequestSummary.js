@@ -16,6 +16,8 @@ const SendEnquiryRequestSummary = ({
   addMessage,
   onClose,
   handleQuickReply,
+  getDisplayDateLabel,
+  getActionCandidates,
 }) => {
   const [cart, setCart] = useState([]);
   const [isWithPrice, setIsWithPrice] = useState(false);
@@ -115,10 +117,12 @@ const SendEnquiryRequestSummary = ({
   const sendEnquiryRequest = async (orderItems = []) => {
     if (!orderItems?.length) return;
 
+    const displayDate = getDisplayDateLabel?.() || "";
+    const actions = getActionCandidates?.() || {};
     let messageContent = {};
+    let messageType = "webchat_service_request_template";
 
     if (isWithPrice) {
-      // Enhanced object with pricing and quantity details
       const items = orderItems.map((item, index) => {
         let originalUnit = 0;
         let discountUnit = 0;
@@ -214,54 +218,77 @@ const SendEnquiryRequestSummary = ({
         { originalTotal: 0, discountTotal: 0, finalTotal: 0 },
       );
 
-      messageContent = {
-        title: "Enquiry Request",
-        items: items,
-        summary: {
-          totalItems: items.length,
-          totalQuantity: items.reduce((acc, item) => acc + item.quantity, 0),
-          pricing: totalPricing,
+      const itemRows = items.map((item) => ({
+        label: `${item.name}${item.quantity > 1 ? ` ×${item.quantity}` : ""}`,
+        value: formatToINR(item.pricing.totalPrice.final.toFixed(2)),
+      }));
+
+      const detailFields = [
+        {
+          label: "Items",
+          value: String(items.length),
         },
-        buyerMessage: {
-          text: "I'm interested in the above items with specified variants and quantities. Please provide detailed quotation including availability, delivery timeline, and any additional costs.",
+        {
+          label: "Quantity",
+          value: String(items.reduce((acc, item) => acc + item.quantity, 0)),
         },
-      };
-    } else {
-      // Basic object without pricing
-      const item = orderItems[0];
+        totalPricing.discountTotal > 0
+          ? {
+              label: "Discount",
+              value: `-${formatToINR(totalPricing.discountTotal.toFixed(2))}`,
+            }
+          : null,
+      ].filter(Boolean);
 
       messageContent = {
-        title: `${item?.itemType === "service" ? "Service" : "Product"} Enquiry`,
-        item: {
-          id: item?.id,
-          name: item?.name,
-          type: item?.itemType,
-          description: item?.description || null,
-          image: item?.images?.[0] || null,
-          video: item?.video || null,
-          ...(item?.itemType === "product" &&
-            item?.selectedVariant && {
-              variant: {
-                name: item.selectedVariant.name,
-                id: item.selectedVariant.id,
-              },
-            }),
-          ...(item?.itemType === "service" &&
-            item?.selectedPackage && {
-              package: {
-                name: item.selectedPackage.name,
-                id: item.selectedPackage.id,
-              },
-            }),
+        templateType: "order_summary",
+        header: "Enquiry Summary",
+        headerMeta: displayDate,
+        title:
+          items.length > 1
+            ? "Selected Items"
+            : `${items[0]?.type === "service" ? "Service" : "Product"} Enquiry`,
+        items: itemRows,
+        fields: detailFields,
+        summary: {
+          label: "Price",
+          value: formatToINR(totalPricing.finalTotal.toFixed(2)),
         },
-        buyerMessage: {
-          text: `I'm interested in this ${item?.itemType === "service" ? "service" : "product"}. Please share more details about availability, pricing, and delivery options.`,
-        },
+        primaryAction: actions.primaryAction,
+        secondaryAction: actions.secondaryAction,
       };
+      messageType = "webchat_order_summary_template";
+    } else {
+      const item = orderItems[0];
+      const selectedVariantName =
+        item?.itemType === "product" ? item?.selectedVariant?.name : "";
+      const selectedPackageName =
+        item?.itemType === "service" ? item?.selectedPackage?.name : "";
+
+      const fields = [
+        { label: "Name", value: item?.name },
+        {
+          label: "Type",
+          value: item?.itemType === "service" ? "Service" : "Product",
+        },
+        { label: "Variant", value: selectedVariantName },
+        { label: "Package", value: selectedPackageName },
+        { label: "Description", value: item?.description },
+      ].filter((field) => field?.value);
+
+      messageContent = {
+        templateType: "service_request",
+        header: "Service Request",
+        headerMeta: displayDate,
+        title: item?.name || "Enquiry",
+        fields,
+        primaryAction: actions.primaryAction,
+        secondaryAction: actions.secondaryAction,
+      };
+      messageType = "webchat_service_request_template";
     }
 
-    // Send the enquiry message as object
-    onTopicSelect(messageContent, "enquiry_request");
+    onTopicSelect(messageContent, messageType);
 
     const quickReply = {
       title: "Enquiry received!",

@@ -416,6 +416,50 @@ const NewChatTab = ({
     // setMessages((prev) => [...prev, newMessage]);
   };
 
+  const getDisplayDateLabel = () =>
+    new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+  const getActionCandidates = () => {
+    const currentUrl =
+      typeof window !== "undefined" ? window.location.href : "";
+    const candidates = {
+      phone:
+        widgetData?.phoneNumber ||
+        widgetData?.contactPhone ||
+        widgetData?.businessPhone ||
+        widgetData?.businessDetails?.phone ||
+        widgetData?.contact?.phone ||
+        "",
+      link:
+        widgetData?.websiteUrl ||
+        widgetData?.domainUrl ||
+        widgetData?.businessUrl ||
+        widgetData?.contact?.website ||
+        currentUrl,
+    };
+
+    return {
+      primaryAction: candidates.phone
+        ? {
+            label: "Call",
+            actionType: "call",
+            phone: candidates.phone,
+          }
+        : null,
+      secondaryAction: candidates.link
+        ? {
+            label: "Link",
+            actionType: "link",
+            href: candidates.link,
+          }
+        : null,
+    };
+  };
+
   const simulateTyping = (callback) => {
     setIsTyping(true);
     setTimeout(() => {
@@ -1535,7 +1579,11 @@ const NewChatTab = ({
     }
   };
 
-  const handleQuickReply = async (messageContent) => {
+  const handleQuickReply = async (
+    messageContent,
+    messageType = "component",
+    contentType = "",
+  ) => {
     try {
       setIsTyping(true);
 
@@ -1544,9 +1592,9 @@ const NewChatTab = ({
         const values = {
           senderId: customerAuthData?.customerId,
           message: messageContent,
-          type: "component",
+          type: messageType || "component",
           caption: "",
-          contentType: "",
+          contentType: contentType || "",
           customerId: customerAuthData?.customerId,
         };
         const response = await websiteChatWidgetSendMessageQuickReplyApi(
@@ -1572,11 +1620,21 @@ const NewChatTab = ({
     }
   };
 
-  const handleTopicSelect = async (messageContent) => {
+  const handleTopicSelect = async (
+    messageContent,
+    messageType = "component",
+    caption = "",
+    contentType = "",
+  ) => {
     try {
       // Send the message
       if (messageContent) {
-        handleSendMessage("component", messageContent);
+        handleSendMessage(
+          messageType || "component",
+          messageContent,
+          caption,
+          contentType,
+        );
       }
 
       setCurrentStep("chat-active");
@@ -1825,6 +1883,8 @@ const NewChatTab = ({
             addMessage={addMessage}
             onClose={() => setCurrentStep("chat-active")}
             handleQuickReply={handleQuickReply}
+            getDisplayDateLabel={getDisplayDateLabel}
+            getActionCandidates={getActionCandidates}
             defaultView={topicSelectionDefaultView}
             onBack={() => setCurrentStep("chat-active")}
           />

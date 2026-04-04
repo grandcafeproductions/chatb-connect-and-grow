@@ -5,6 +5,275 @@ import AudioPlayer from "@/components/agency/order/layout/messageLayout/audioPla
 import FileMessage from "@/components/agency/order/layout/messageLayout/fileMessage";
 import { formatToINR } from "@/utils/price/priceUtil";
 
+const WEBCHAT_TEMPLATE_TYPES = new Set([
+  "webchat_form_submission_template",
+  "webchat_service_request_template",
+  "webchat_order_summary_template",
+]);
+
+const toReadableLabel = (key = "") =>
+  String(key || "")
+    .replace(/[_-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^./, (match) => match.toUpperCase());
+
+const toPlainTextValue = (value) => {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) {
+    return value.map((item) => toPlainTextValue(item)).filter(Boolean).join(", ");
+  }
+  if (typeof value === "object") {
+    return Object.values(value)
+      .map((item) => toPlainTextValue(item))
+      .filter(Boolean)
+      .join(", ");
+  }
+  return String(value).trim();
+};
+
+const normalizeLabelValueRows = (rows, fallbackLabel = "Value") => {
+  if (!rows) return [];
+
+  if (Array.isArray(rows)) {
+    return rows
+      .map((entry, index) => {
+        if (entry === null || entry === undefined) return null;
+        if (typeof entry === "string") {
+          return {
+            label: `${fallbackLabel} ${index + 1}`,
+            value: entry,
+          };
+        }
+
+        if (typeof entry === "object") {
+          const label =
+            entry.label ||
+            entry.key ||
+            entry.name ||
+            entry.title ||
+            `${fallbackLabel} ${index + 1}`;
+          const value =
+            entry.value ??
+            entry.text ??
+            entry.amount ??
+            entry.description ??
+            entry.content;
+
+          const plainValue = toPlainTextValue(value);
+          if (!plainValue) return null;
+
+          return {
+            label: toReadableLabel(label),
+            value: plainValue,
+          };
+        }
+
+        return {
+          label: `${fallbackLabel} ${index + 1}`,
+          value: String(entry),
+        };
+      })
+      .filter(Boolean);
+  }
+
+  if (typeof rows === "object") {
+    return Object.entries(rows)
+      .map(([key, value]) => ({
+        label: toReadableLabel(key || fallbackLabel),
+        value: toPlainTextValue(value),
+      }))
+      .filter((entry) => entry.value);
+  }
+
+  const text = toPlainTextValue(rows);
+  return text ? [{ label: fallbackLabel, value: text }] : [];
+};
+
+const normalizeTemplateAction = (action, fallbackLabel = "Open") => {
+  if (!action) return null;
+
+  if (typeof action === "string") {
+    const trimmed = action.trim();
+    if (!trimmed) return null;
+    return {
+      label: fallbackLabel,
+      value: trimmed,
+      href: /^https?:\/\//i.test(trimmed) ? trimmed : "",
+      actionType: /^https?:\/\//i.test(trimmed) ? "link" : "copy",
+    };
+  }
+
+  const href = action.href || action.url || action.link || "";
+  const phone = action.phone || action.number || action.tel || "";
+  const value = action.value || href || phone || "";
+  if (!value) return null;
+
+  return {
+    label: action.label || action.text || action.title || fallbackLabel,
+    href,
+    phone,
+    value,
+    actionType: String(
+      action.actionType || action.type || (phone ? "call" : href ? "link" : "copy"),
+    ).toLowerCase(),
+  };
+};
+
+const WebchatTemplateActionButton = ({ action }) => {
+  const actionType = String(action?.actionType || "link").toLowerCase();
+  const href =
+    actionType === "call"
+      ? `tel:${action?.phone || action?.value || ""}`
+      : action?.href || action?.value || "";
+
+  if (!href) return null;
+
+  return (
+    <a
+      href={href}
+      target={actionType === "link" ? "_blank" : undefined}
+      rel={actionType === "link" ? "noopener noreferrer" : undefined}
+      className="block w-full border-t border-[#8fb8ae] px-4 py-2.5 text-center text-[16px] font-medium text-[#17372f] hover:bg-[#e8f6f2] transition"
+      onClick={(event) => event.stopPropagation()}
+    >
+      {action?.label || "Open"}
+    </a>
+  );
+};
+
+const WebchatTemplateMessage = ({ message }) => {
+  const payload =
+    typeof message === "object"
+      ? message
+      : (() => {
+          try {
+            return JSON.parse(message || "{}");
+          } catch {
+            return null;
+          }
+        })();
+
+  if (!payload) return null;
+
+  const header = payload?.header || "Template";
+  const headerMeta =
+    payload?.headerMeta || payload?.subtitle || payload?.date || payload?.orderDate || "";
+  const title =
+    payload?.title || payload?.formTitle || payload?.serviceTitle || payload?.orderTitle || "";
+  const fields = normalizeLabelValueRows(
+    payload?.fields || payload?.details || payload?.data || {},
+  );
+  const items = normalizeLabelValueRows(payload?.items || [], "Item");
+  const highlights = Array.isArray(payload?.highlights)
+    ? payload.highlights.map((item) => toPlainTextValue(item)).filter(Boolean)
+    : [];
+  const summaryLabel = payload?.summary?.label || payload?.summaryLabel || "Price";
+  const summaryValue =
+    toPlainTextValue(payload?.summary?.value) ||
+    toPlainTextValue(payload?.price) ||
+    toPlainTextValue(payload?.total) ||
+    "";
+  const actions = [
+    normalizeTemplateAction(payload?.primaryAction, "Call"),
+    normalizeTemplateAction(payload?.secondaryAction, "Link"),
+    ...(Array.isArray(payload?.actions)
+      ? payload.actions.map((action) => normalizeTemplateAction(action))
+      : []),
+  ].filter((action) => action?.value);
+
+  const showTitle = items.length === 0 || fields.length > 0 || highlights.length > 0;
+
+  return (
+    <div className="w-[260px] max-w-[calc(100vw-88px)] rounded-[20px] overflow-hidden border border-[#8fb8ae] bg-[#ddf1ec] text-[#0f2d27] shadow-none">
+      <div className="px-[14px] pt-[14px] pb-0">
+        <div className="rounded-full bg-[#06493d] px-[14px] py-[7px] flex items-center justify-between gap-2">
+          <span className="text-[13px] font-semibold text-white leading-none">
+            {header}
+          </span>
+          {headerMeta ? (
+            <span className="text-[11px] font-medium text-white/75 whitespace-nowrap">
+              {headerMeta}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="px-0.5 pt-3 pb-0">
+          {showTitle && (
+            <h3 className="text-[15px] font-semibold leading-snug text-[#102b24] break-words mb-3">
+              {title}
+            </h3>
+          )}
+
+          {fields.length > 0 ? (
+            <div className="space-y-0 text-[13px] leading-[1.5]">
+              {fields.map((row, index) => (
+                <div
+                  key={`${row.label}-${index}`}
+                  className="grid grid-cols-[minmax(60px,auto),1fr] items-start gap-x-3 py-[1px]"
+                >
+                  <span className="text-[#1f433b] break-words">{row.label}</span>
+                  <span className="text-right font-medium text-[#18362f] break-words">
+                    {row.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {items.length > 0 ? (
+            <div className="space-y-0.5 text-[13px] leading-[1.5] mt-2">
+              {items.map((item, index) => (
+                <div
+                  key={`${item.label}-${index}`}
+                  className="grid grid-cols-[1fr,auto] gap-x-3 py-[1px]"
+                >
+                  <span className="text-[#18362f] break-words">{item.label}</span>
+                  <span className="font-medium text-[#18362f] whitespace-nowrap">
+                    {item.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {highlights.length > 0 ? (
+            <ul className="mt-2 list-disc pl-[18px] space-y-0.5 text-[13px] leading-[1.6] text-[#18362f]">
+              {highlights.map((item, index) => (
+                <li key={`${item}-${index}`}>{item}</li>
+              ))}
+            </ul>
+          ) : null}
+
+          {summaryValue ? (
+            <div className="mt-3 border-t border-[#587872] pt-2.5">
+              <div className="flex items-center justify-between gap-3 text-[13px] font-semibold text-[#0f2d27]">
+                <span>{summaryLabel}</span>
+                <span className="whitespace-nowrap">{summaryValue}</span>
+              </div>
+            </div>
+          ) : null}
+
+        </div>
+      </div>
+
+      {actions.length > 0 ? (
+        <div className="mt-3 bg-[#e7f5f2]">
+          {actions.slice(0, 3).map((action, index) => (
+            <WebchatTemplateActionButton
+              key={`${action.label}-${action.value}-${index}`}
+              action={action}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
 const MessageBubble = ({ allMessages = [] }) => {
   const groupedMessages = groupMessagesByDate(allMessages);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -58,6 +327,8 @@ const MessageBubble = ({ allMessages = [] }) => {
                         dangerouslySetInnerHTML={{ __html: chat?.message }}
                         className="text-sm dark:text-gray-100 max-w-2xl"
                       />
+                    ) : WEBCHAT_TEMPLATE_TYPES.has(String(chat?.type || "").toLowerCase()) ? (
+                      <WebchatTemplateMessage message={chat?.message} />
                     ) : (chat?.type === "enquiry_request" || chat?.type === "enquiry") ? (
                       <EnquiryMessage message={chat?.message} />
                     ) : chat?.type === "quick_reply" ? (
