@@ -144,7 +144,7 @@ const TopicSelector = ({
   const [error, setError] = useState(null);
 
   const { totalSummary, loading: totalSummaryLoading } =
-    useDebouncedTotalAmount(cart, customerAuthData, deliveryAddress);
+    useDebouncedTotalAmount(cart, deliveryAddress);
 
   const router = useRouter();
   const searchParams = useSearchParams();
