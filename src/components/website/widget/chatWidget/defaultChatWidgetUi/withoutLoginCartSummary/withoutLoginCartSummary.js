@@ -34,7 +34,7 @@ const WithoutLoginCartSummary = ({ baseUrl = "", goBack, setAllMessages }) => {
     setCart
   );
   const { totalSummary, loading: totalSummaryLoading } =
-    useDebouncedTotalAmount(cart, customerAuthData, deliveryAddress);
+    useDebouncedTotalAmount(cart, deliveryAddress);
 
   const isDeliveryAddressRequired = cart?.some(
     (item) => item.itemType === "product" && item?.shipping?.available

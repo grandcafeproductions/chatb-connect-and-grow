@@ -130,7 +130,7 @@ const DirectBuySummary = ({
   const [error, setError] = useState(null);
 
   const { totalSummary, loading: totalSummaryLoading } =
-    useDebouncedTotalAmount(cart, customerAuthData, deliveryAddress);
+    useDebouncedTotalAmount(cart, deliveryAddress);
 
   useEffect(() => {
     const rawData =
