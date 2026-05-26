@@ -11,7 +11,6 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://chatb.app";
 const faviconVersion = "20260222";
 const GOOGLE_TAG_ID = "G-3CN7Z4MGTC";
 
-
 // const geistSans = localFont({
 //   src: "./fonts/GeistVF.woff",
 //   variable: "--font-geist-sans",
