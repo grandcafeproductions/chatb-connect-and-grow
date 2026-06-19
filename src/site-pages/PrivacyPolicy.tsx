@@ -1,5 +1,4 @@
 "use client";
-
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 const PrivacyPolicy = () => {
