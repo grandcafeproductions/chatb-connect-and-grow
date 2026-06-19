@@ -107,6 +107,100 @@ const PrivacyPolicy = () => {
       ),
     },
     {
+      title: "Third-Party Integrations and OAuth",
+      content: (
+        <>
+          <p>
+            ChatB allows users to connect third-party services to extend the
+            functionality of the platform. These integrations may include, but
+            are not limited to:
+          </p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>Vercel</li>
+            <li>GitHub</li>
+            <li>Cloudflare</li>
+            <li>Google</li>
+            <li>Meta (Facebook &amp; Instagram)</li>
+            <li>WhatsApp</li>
+            <li>Stripe</li>
+            <li>Razorpay</li>
+            <li>Other supported services</li>
+          </ul>
+
+          <h3 className="text-lg font-semibold text-foreground">
+            Information We Access
+          </h3>
+          <p>
+            When you choose to connect a third-party service, ChatB may access
+            only the information necessary to provide the requested features.
+            Depending on the integration and the permissions you grant, this may
+            include:
+          </p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>User profile information</li>
+            <li>Organization or team information</li>
+            <li>Projects</li>
+            <li>Deployments</li>
+            <li>Domains</li>
+            <li>Environment variables</li>
+            <li>Build logs</li>
+            <li>Repository metadata</li>
+            <li>Analytics data</li>
+            <li>Other information explicitly authorized by you</li>
+          </ul>
+          <p>ChatB only accesses data required to deliver the enabled functionality.</p>
+
+          <h3 className="text-lg font-semibold text-foreground">
+            OAuth Authentication
+          </h3>
+          <p>
+            ChatB uses industry-standard OAuth 2.0 authentication to connect with
+            supported third-party services.
+          </p>
+          <p>
+            Your third-party account passwords are <strong>never</strong> collected,
+            transmitted, or stored by ChatB.
+          </p>
+          <p>
+            Instead, ChatB securely stores encrypted access tokens or credentials
+            issued by the third-party provider solely to maintain your authorized
+            connection.
+          </p>
+
+          <h3 className="text-lg font-semibold text-foreground">
+            How Integration Data Is Used
+          </h3>
+          <p>Information obtained through connected integrations is used only to:</p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>Display connected resources within ChatB</li>
+            <li>Synchronize project and deployment information</li>
+            <li>Provide monitoring and notifications</li>
+            <li>Enable automation and workflow features</li>
+            <li>Improve the functionality of the services you have enabled</li>
+          </ul>
+          <p>
+            ChatB does <strong>not</strong> sell, rent, or use integration data for
+            advertising purposes.
+          </p>
+
+          <h3 className="text-lg font-semibold text-foreground">
+            Revoking Access
+          </h3>
+          <p>
+            You may disconnect any third-party integration at any time from your
+            ChatB account settings or by revoking ChatB's access directly within
+            the third-party service.
+          </p>
+          <p>
+            Once disconnected, ChatB will no longer access new information from
+            that service. Previously stored information may be retained only as
+            required to provide your account history, comply with legal
+            obligations, or enforce our agreements.
+          </p>
+        </>
+      ),
+    },
+    {
       title: "How We Use Your Information",
       content: (
         <>
@@ -328,8 +422,8 @@ const PrivacyPolicy = () => {
   return (
     <LegalPageTemplate
       title="Privacy Policy"
-      lastUpdated="February 22, 2026"
-      description='This Privacy Policy explains how ChatB ("we", "us", or "our") collects, uses, stores, and protects personal information when you use our website, applications, and services.'
+      lastUpdated="June 19, 2026"
+      description='This Privacy Policy explains how ChatB ("we", "us", or "our") collects, uses, stores, shares, and protects personal information when you use the ChatB platform, mobile applications, APIs, websites, and third-party integrations.'
       sections={sections}
     />
   );

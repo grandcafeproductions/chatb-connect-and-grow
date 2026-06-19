@@ -53,10 +53,11 @@ const Footer = () => {
             <ul className="space-y-2 text-sm text-muted-foreground break-words">
               <li><Link href="/privacy-policy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
               <li><Link href="/terms-of-service" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link href="/eula" className="hover:text-primary transition-colors">EULA</Link></li>
               <li><Link href="/cancellation-policy" className="hover:text-primary transition-colors">Cancellation Policy</Link></li>
               <li><Link href="/cookie-policy" className="hover:text-primary transition-colors">Cookie Policy</Link></li>
               <li><Link href="/platform-rules" className="hover:text-primary transition-colors">Platform Rules</Link></li>
-              <li><Link href="/data-deletion-instructions" className="hover:text-primary transition-colors">Data Deletion Instructions</Link></li>
+              <li><Link href="/support" className="hover:text-primary transition-colors">Support</Link></li>
             </ul>
           </div>
         </div>
@@ -77,14 +78,17 @@ const Footer = () => {
             <Link href="/terms-of-service" className="text-muted-foreground hover:text-primary transition-colors">
               Terms of Service
             </Link>
+            <Link href="/eula" className="text-muted-foreground hover:text-primary transition-colors">
+              EULA
+            </Link>
+            <Link href="/support" className="text-muted-foreground hover:text-primary transition-colors">
+              Support
+            </Link>
             <Link href="/cancellation-policy" className="text-muted-foreground hover:text-primary transition-colors">
               Cancellation Policy
             </Link>
             <Link href="/cookie-policy" className="text-muted-foreground hover:text-primary transition-colors">
               Cookie Policy
-            </Link>
-            <Link href="/data-deletion-instructions" className="text-muted-foreground hover:text-primary transition-colors">
-              Data Deletion Instructions
             </Link>
             <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
               @ChatBusiness
