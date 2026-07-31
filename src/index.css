@@ -241,6 +241,14 @@
     animation: scale-in 0.6s ease-out forwards;
   }
 
+  .header-gradient {
+    background: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--card)) 100%);
+  }
+
+  .card-soft {
+    box-shadow: var(--shadow-card);
+  }
+
   .animation-delay-200 {
     animation-delay: 200ms;
   }
