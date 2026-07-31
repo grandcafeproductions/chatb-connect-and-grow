@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://chatb.app";
 const faviconVersion = "20260222";
-
+const GOOGLE_TAG_ID = "G-3CN7Z4MGTC";
 
 // const geistSans = localFont({
 //   src: "./fonts/GeistVF.woff",
@@ -67,9 +67,25 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-6FHTZ7EWR8";
   return (
     <html lang="en">
+      <head>
+        {/* Google tag (gtag.js) */}
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${GOOGLE_TAG_ID}');
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${inter.className}`}
         // className={`${inter.className} ${geistSans.variable} ${geistMono.variable} antialiased`}
@@ -91,20 +107,6 @@ export default function RootLayout({ children }) {
           src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
           async
         />
-
-        {/* Google Analytics */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA_ID}');
-          `}
-        </Script>
       </body>
       {/* <body className={inter.className}>{children}</body> */}
     </html>
