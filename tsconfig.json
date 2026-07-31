@@ -36,7 +36,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts"
-, "src/app/layout.js", "src/app/(chatB)/page.tsx", "src/components/website/selecteTemplate/templateGallery.js"  ],
+, "src/app/layout.js", "src/app/(chatB)/page.tsx", "src/components/website/selecteTemplate/templateGallery.js", "src/lib/store.ts"  ],
   "exclude": [
     "node_modules"
   ]
