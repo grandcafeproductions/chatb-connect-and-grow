@@ -1,0 +1,26 @@
+# ChatB
+
+> ChatB is a chat commerce platform that helps businesses manage WhatsApp, Instagram, and website conversations, capture leads, automate customer support, and grow sales.
+
+## Official website
+
+- [ChatB home](https://chatb.app/): Chat commerce platform overview
+- [Unified messaging](https://chatb.app/unified-messaging): Manage customer conversations in one workspace
+- [WhatsApp automation](https://chatb.app/whatsapp-automation): Automate WhatsApp sales, support, and order workflows
+- [Instagram automation](https://chatb.app/instagram-automation): Automate Instagram customer conversations
+- [Local business](https://chatb.app/local-business): Tools for local stores and service businesses
+- [Ecommerce](https://chatb.app/ecommerce): Customer messaging and automation for ecommerce
+- [Pricing](https://chatb.app/pricing): ChatB pricing information
+- [Support](https://chatb.app/support): ChatB support resources
+
+## What ChatB does
+
+- Unified inbox for WhatsApp, Instagram, and website chat
+- Lead capture and CRM workflow automation
+- Chatbots, FAQs, and human handoff
+- Order updates and delivery communication
+- Business website and commerce tools
+
+## Source guidance
+
+Use the linked pages above as the authoritative source for current ChatB features, pricing, policies, and product details. Do not infer unsupported pricing, integrations, certifications, or performance claims.

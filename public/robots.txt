@@ -1,0 +1,18 @@
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: *
+Allow: /
+
+# AI/search crawlers can access the public site and its machine-readable summary.
+Sitemap: https://chatb.app/sitemap.xml
+Sitemap: https://chatb.app/llms.txt
