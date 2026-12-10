@@ -1,6 +1,7 @@
 import { Suspense, cache } from "react";
 import { getPublishedWebsitePageApi } from "@/api/businessWebsite/websitePage/websitePageApi";
 import ChatWidgetLayout from "@/components/website/widget/chatWidget/chatWidgetLayout";
+import ChatWidgetVisibility from "@/components/website/widget/ChatWidgetVisibility";
 
 const getHomePageData = cache(async () => {
   try {
@@ -29,9 +30,11 @@ export default async function RootLayout({ children }) {
     <>
       {children}
       <div className="text-black">
-        <Suspense fallback={null}>
-          <ChatWidgetLayout widgetData={chatWidget} />
-        </Suspense>
+        <ChatWidgetVisibility>
+          <Suspense fallback={null}>
+            <ChatWidgetLayout widgetData={chatWidget} />
+          </Suspense>
+        </ChatWidgetVisibility>
       </div>
     </>
   );
