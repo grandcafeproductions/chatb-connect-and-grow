@@ -128,7 +128,7 @@ export default function AppsStore({
         <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between">
           <a href="/" className="flex shrink-0 items-center gap-3" aria-label="ChatB home">
             <img src="/ChatB Business Chat Logo (1).png" alt="ChatB" className="h-11 w-auto object-contain" />
-            <span className="hidden text-2xl font-medium tracking-[-0.04em] text-[#152231] sm:block">App Store</span>
+            <span className="shrink-0 whitespace-nowrap text-xl font-medium tracking-[-0.04em] text-[#152231] sm:text-2xl">App Store</span>
           </a>
           <nav className="hidden items-center gap-12 text-base font-medium md:flex">
             <a href="#apps" className="border-b-[3px] border-[#1d8e34] px-3 py-7 font-semibold text-[#167c2c]">Apps</a>
